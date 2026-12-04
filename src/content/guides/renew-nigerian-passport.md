@@ -1,6 +1,6 @@
 ---
 title: "Renew a Nigerian passport in the Netherlands"
-summary: "How to renew a Nigerian passport from the Netherlands, book biometrics in The Hague or use contactless enrolment, and prepare your NIN and documents."
+summary: "How to renew a Nigerian passport from the Netherlands, with fees, processing times, biometrics appointments, contactless renewal and the embassy’s WhatsApp."
 stage: settle
 order: 12
 supplemental: true
@@ -12,6 +12,8 @@ keyFacts:
     value: "Your Nigerian National Identification Number (NIN), current passport and the documents the portal requests"
   - label: "Passport biometrics"
     value: "By appointment in The Hague, or through NIS Mobile if your renewal is eligible"
+  - label: "NIS processing target"
+    value: "21 days after successful enrolment for a standard renewal"
 sources:
   - title: "Nigeria Immigration Service — Passport application portal"
     url: "https://passport.immigration.gov.ng/"
@@ -27,8 +29,12 @@ sources:
     url: "https://nigerianembassythehague.nl/services/"
   - title: "Embassy of Nigeria in The Hague — Address and contact"
     url: "https://nigerianembassythehague.nl/contact/"
-  - title: "Nigeria Immigration Service — 2026 service charter"
+  - title: "Nigeria Immigration Service — 2026 service charter, standard renewal"
+    url: "https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=11"
+  - title: "Nigeria Immigration Service — 2026 service charter, contactless renewal"
     url: "https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=20"
+  - title: "Nigeria Immigration Service — Standard diaspora passport fees"
+    url: "https://immigration.gov.ng/nigeria-immigration-service-announces-upward-review-of-nigerian-standard-passport-fees/"
   - title: "NIMC — NIN enrolment for Nigerians abroad"
     url: "https://nimc.gov.ng/diaspora/"
   - title: "NIMC — Download your NIN slip"
@@ -38,6 +44,24 @@ sources:
 ---
 
 If you live in the Netherlands and still have your current Nigerian passport, you can apply for renewal through the Nigeria Immigration Service (NIS). You can book a biometrics appointment in The Hague or check whether your application qualifies for contactless enrolment. [Embassy passport information](https://nigerianembassythehague.nl/passport/) · [Contactless instructions](https://nigerianembassythehague.nl/contactless-passport/)
+
+## Fees and processing times
+
+These are the published NIS charges in **US dollars**. Bank charges and postage can add to the total. Check the amount shown in the official portal or app before paying. [Standard diaspora fees](https://immigration.gov.ng/nigeria-immigration-service-announces-upward-review-of-nigerian-standard-passport-fees/) · [Contactless fee schedule](https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=20)
+
+| How you renew | 32 pages, 5 years | 64 pages, 10 years |
+| --- | --- | --- |
+| Embassy appointment | US$150 | US$230 |
+| Contactless renewal | US$230 in the contactless schedule (US$130 booklet + US$100 biometrics) | US$330 (US$230 booklet + US$100 biometrics) |
+
+For the 32-page booklet, the NIS contactless schedule lists a US$130 booklet charge and the standard diaspora schedule lists US$150. Confirm the price for your contactless application in NIS Mobile. Ask the embassy about any local charges. [NIS standard renewal schedule](https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=11) · [NIS contactless schedule](https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=20)
+
+- **Embassy appointment.** NIS lists **21 days after successful biometric enrolment** for a standard renewal. Allow extra time to get an appointment in The Hague. The booking link on your payment slip shows the available dates. [NIS processing target](https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=11) · [Embassy booking instructions](https://nigerianembassythehague.nl/passport/)
+- **Contactless renewal.** NIS also lists **21 days after successful enrolment** if the application clears without an objection. Allow extra time to post your current passport and receive the new one. [NIS processing target](https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=20) · [Embassy delivery instructions](https://nigerianembassythehague.nl/contactless-passport/)
+
+## Contact the embassy on WhatsApp
+
+The Nigerian Embassy in The Hague lists **+31 6 8732 9785** for mobile calls and WhatsApp. You can ask about appointment availability, charges or when to expect your passport. [Open WhatsApp](https://wa.me/31687329785) · [Embassy contact page](https://nigerianembassythehague.nl/contact/)
 
 ## Get your NIN and documents ready
 
