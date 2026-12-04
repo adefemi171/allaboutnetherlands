@@ -12,6 +12,8 @@ keyFacts:
     value: "Check the legalisation process for the country that issued each document"
   - label: "Visiting family"
     value: "The Schengen checklist depends on the visit, accommodation and who pays"
+  - label: "Nigerian passport renewal"
+    value: "Start with NIS and check whether you qualify for contactless biometrics"
 sources:
   - title: "IND — MVV and residence permit"
     url: "https://ind.nl/en/provisional-residence-permit-mvv"
@@ -44,6 +46,7 @@ A short family visit uses a different process from moving to the Netherlands. St
 
 ## Settle in and find your community
 
+- **Renew your Nigerian passport.** See what to prepare, how to book biometrics in The Hague and when you can use the contactless option. [Nigerian passport renewal guide](/guides/renew-nigerian-passport/)
 - **Register and get set up.** Start with registration and your BSN, then use the guides for your DigiD and bank account. [Register and get a BSN](/guides/register-and-get-a-bsn/) · [Apply for DigiD](/guides/digid/) · [Open a bank account](/guides/bank-account/)
 - **Practise Dutch.** NT2 TaalMenu has free exercises. If you receive a civic integration letter, follow the requirements DUO gives you for your situation. [NT2 TaalMenu](https://nt2taalmenu.nl/) · [DUO civic integration](https://inburgeren.nl/en/integration-in-the-netherlands/index.jsp)
 - **Use the Nigerian community directory.** Naija @ Netherlands collects community guides on housing, the first month as an international student, moving from Nigeria, and a directory of Nigerian businesses. For immigration or document requirements, use the IND and NetherlandsWorldwide links above. [Naija @ Netherlands on Notion](https://naija-netherlands.notion.site/441250b4de41442397dc49bb9da741e6?v=4f1c9b12c1ff48739b0aef7a5c678673)
