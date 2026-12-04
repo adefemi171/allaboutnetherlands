@@ -190,7 +190,6 @@ async function main(): Promise<void> {
   };
 
   const clock = document.querySelector<HTMLElement>("[data-clock]");
-  const heroClock = document.querySelector<HTMLElement>("[data-clock-hero]");
   const levelValue = document.querySelector<HTMLElement>("[data-level-value]");
   const levelShare = document.querySelector<HTMLElement>("[data-level-share]");
   const gauge = document.querySelector<HTMLElement>(".level [data-gauge]");
@@ -272,7 +271,6 @@ async function main(): Promise<void> {
           : `Shown in the light of <b>${formatTime(date)}</b> today · ${sun}`;
       }
     }
-    if (heroClock) heroClock.textContent = ` · Amsterdam ${formatTime(now)}`;
   };
 
   let queued = false;

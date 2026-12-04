@@ -22,6 +22,8 @@ type Leader = { at: number; speed: number };
 type TrafficVehicle = {
   route: Route; at: number; speed: number; pace: number; pose: CarPose | null; color: string;
   nextGate: number; stoppedAtSign: number; nextCrossing: number; stationary: number; rejoinAt: number;
+  /** Seconds this car has been held up by the player crossing or facing it. */
+  held: number;
 };
 
 // Queued cars keep this gap from centre to centre.
@@ -90,7 +92,7 @@ export class Traffic {
         const pace = 8 + (i % 5) * 0.73;
         const color = PAINT[(i + (index === 0 ? 2 : 0)) % PAINT.length];
         this.cars.push({ route, at, speed: pace, pace, pose: null, color, nextGate: 0, stoppedAtSign: 0, nextCrossing: 0,
-          stationary: 0, rejoinAt: 0 });
+          stationary: 0, rejoinAt: 0, held: 0 });
       }
     }
     const fromShared = (range: ApproachRange, spans: SharedSpan[]) =>
@@ -234,10 +236,11 @@ export class Traffic {
     car.stoppedAtSign = 0;
     car.stationary = 0;
     car.rejoinAt = 0;
+    car.held = 0;
   }
 
   step(dt: number, center: Point, occupants: readonly RoadPose[],
-    blocked: (point: Point, angle: number) => boolean): void {
+    blocked: (point: Point, angle: number) => boolean, player?: RoadPose): void {
     this.rules?.advance(dt);
     this.pedestrianCrossings?.update(occupants);
     const solid = occupants.filter((other) => !other.waiting);
@@ -281,6 +284,21 @@ export class Traffic {
       // instead of locking with cars starting the other way.
       if (car.pose && car.stationary > 2 && path.length - car.at < END_CLEARANCE) {
         this.restart(car);
+        continue;
+      }
+      // A car queues behind the player like any other. One stopped beside, across or facing the
+      // player can end up waiting for the player while the player waits for it, so after a
+      // few seconds it makes way and rejoins further on.
+      const queued = player && car.pose && Math.cos(player.angle - car.pose.angle) > 0.5
+        && (player.point[0] - car.pose.point[0]) * Math.sin(car.pose.angle)
+          + (player.point[1] - car.pose.point[1]) * Math.cos(car.pose.angle) > 0;
+      car.held = player && car.pose && car.stationary > 0 && !queued && distance(car.pose.point, player.point) < 9
+        ? car.held + dt : 0;
+      if (car.pose && car.held > 5) {
+        car.pose = null;
+        car.held = 0;
+        car.stationary = 0;
+        car.rejoinAt = car.at + 45;
         continue;
       }
       if (car.pose && car.stationary > STALL_SECONDS && distance(car.pose.point, center) > STALL_HIDE_DISTANCE) {

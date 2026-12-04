@@ -269,6 +269,8 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     const carReturn = map.carReturn?.track ?? map.guides.car.toReversed();
     const rules = new TrafficRules(signals, signs.carStops(), places.roundabouts ?? []);
     const traffic = new Traffic([map.guides.car, carReturn], roads.car, rules, crossings);
+    // Test scripts read the simulation through this handle. It is left out of the built site.
+    if (import.meta.env.DEV) Object.assign(window, { __drive: { world, traffic } });
     const crossingWalks = crossingsNearStarts(crossings.trafficLinks(), map.stops.map((stop) => stop.access.car), walkways);
     const pedestrians = new LocalPedestrians(view.scene, walking.pedestrians, crossingWalks);
     const lights = new TrafficLights(view.scene, rules, roads.car);
@@ -329,8 +331,8 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       roomActions.hidden = !room.connected;
       if (!room.connected) roomLink.hidden = true;
       setText(roomStatus, message ?? (room.connected
-        ? `${room.players} ${room.players === 1 ? "driver" : "drivers"} in room ${room.code} · AI traffic on`
-        : "AI traffic is on. Join a room to see other players."));
+        ? `${room.players} ${room.players === 1 ? "driver" : "drivers"} in room ${room.code}`
+        : "Join a room to see other players."));
     });
     let renderedPeers: Peer[] = [];
     const playerPose = (input?: Input): RoadPose | null => {
@@ -346,8 +348,12 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       || renderedPeers.some((peer) => vehiclesOverlap(pose, peer));
     world.roadObstacle = (point, angle, mode) => {
       const pose = { point, angle, mode };
-      if (traffic.visible.some((car) => vehiclesOverlap(pose, car)) || peerOccupied(pose)) return "traffic";
-      if (mode !== "walk" && pedestrians.visible.some((person) => vehiclesOverlap(pose, person))) return "traffic";
+      // Once two vehicles touch, a move that pulls them apart is always allowed. Otherwise they lock together.
+      const here = { point: world.position, angle: world.angle, mode };
+      const blocks = (other: RoadPose) => vehiclesOverlap(pose, other)
+        && !(vehiclesOverlap(here, other) && distance(point, other.point) > distance(world.position, other.point));
+      if (traffic.visible.some(blocks) || peerOccupied(pose)) return "traffic";
+      if (mode !== "walk" && pedestrians.visible.some(blocks)) return "traffic";
       if (!view.isTileLoaded(point)) return "scenery";
       if (view.buildings.vehicle(point, angle, mode)) return "building";
       return null;
@@ -596,7 +602,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       const { localTime, phase, headlights } = view.lighting.state;
       const lighting = world.mode === "car" && headlights ? "Headlights on" : phase;
       if (clock) {
-        setText(clock, `${localTime} NL · ${lighting}`);
+        setText(clock, `${localTime} · ${lighting}`);
         if (clock.dateTime !== localTime) clock.dateTime = localTime;
         clock.hidden = false;
       }
@@ -744,7 +750,8 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       for (let i = 0; i < steps; i++) {
         const pose = playerPose(inputs);
         traffic.step(dt / steps, world.position, pose ? [pose, ...occupants] : occupants,
-          (point, angle) => view.buildings.vehicle(point, angle, "car"));
+          (point, angle) => view.buildings.vehicle(point, angle, "car"),
+          pose && pose.mode !== "walk" ? pose : undefined);
         world.step(dt / steps, inputs);
       }
       room.publish(world.mode === "car" ? { point: world.position, angle: world.angle, color: selectedPaint } : null, now);

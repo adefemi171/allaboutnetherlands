@@ -1,0 +1,22 @@
+{
+  "nation": {
+    "people": 18044027,
+    "land": 33647,
+    "farms": 81755,
+    "industry": 367660,
+    "culture": 271710,
+    "graduates": 4400680,
+    "wealth": 584035,
+    "businesses": 2507765,
+    "belowSea": 26.4
+  },
+  "vintage": {
+    "people": 2025,
+    "businesses": 2024,
+    "home": 2024,
+    "income": 2023,
+    "landUse": 2017
+  },
+  "cities": 342,
+  "hexes": 6915
+}

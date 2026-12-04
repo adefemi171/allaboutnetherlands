@@ -61,6 +61,7 @@ function seatDriver(group: T.Group, you: AvatarLook): void {
 
 function carModel(body: T.Material, lamps: VehicleLamps, you: AvatarLook): T.Group {
   const group = new T.Group();
+  const frontWheels: T.Group[] = [];
   box(group, body, 0, 0.57, 0, 1.79, 0.39, 4.05);
   box(group, body, 0, 0.904, 1.34, 1.79, 0.28, 1.37);
   box(group, body, 0, 0.875, -1.38, 1.79, 0.22, 1.28);
@@ -87,11 +88,17 @@ function carModel(body: T.Material, lamps: VehicleLamps, you: AvatarLook): T.Gro
     box(group, lamps.front, x * 0.86, 0.87, 2.045, 0.29, 0.17, 0.06);
     for (const z of [-1.23, 1.23]) {
       const wheel = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, 0.23, 16), rubber);
-      wheel.position.set(x, 0.32, z);
       wheel.rotation.z = Math.PI / 2;
-      group.add(wheel);
+      // Each wheel sits in a pivot, so the front pair can turn with the steering.
+      const pivot = new T.Group();
+      pivot.position.set(x, 0.32, z);
+      pivot.add(wheel);
+      group.add(pivot);
+      if (z > 0) frontWheels.push(pivot);
     }
   }
+  group.rotation.order = "YXZ";
+  group.userData.frontWheels = frontWheels;
   return group;
 }
 
@@ -245,6 +252,8 @@ export class DriveView {
   private shadow = new T.Mesh(new T.CircleGeometry(1, 20),
     new T.MeshBasicMaterial({ color: "#182829", transparent: true, opacity: 0.22, depthWrite: false }));
   private lookAt = new T.Vector3();
+  private lastPace = 0;
+  private pitch = 0;
   private cameraTarget = new T.Vector3();
   nearCamera = false;
 
@@ -501,6 +510,19 @@ export class DriveView {
       const vehicle = car ? this.car : this.bike;
       vehicle.position.set(x, 0.07, z);
       vehicle.rotation.y = world.angle;
+      // The body leans out of a corner, squats under power and dips under braking.
+      const pace = Math.abs(world.speed);
+      const push = dt > 0 ? Math.max(-1, Math.min(1, (pace - this.lastPace) / dt / 9)) : 0;
+      this.lastPace = pace;
+      this.pitch += (push - this.pitch) * (1 - Math.exp(-dt * 6));
+      if (car) {
+        vehicle.rotation.z = world.steer * Math.min(1, pace / 9) * 0.05;
+        vehicle.rotation.x = -this.pitch * 0.028;
+        for (const wheel of vehicle.userData.frontWheels as T.Group[]) wheel.rotation.y = world.steer * 0.5;
+      } else {
+        vehicle.rotation.order = "YXZ";
+        vehicle.rotation.z = -world.steer * Math.min(1, pace / 5) * 0.24;
+      }
     }
     if (walk) this.walker.place(world.position, world.angle, world.speed, dt);
     if (!train) {
@@ -553,7 +575,7 @@ export class DriveView {
     }
     const warp = this.seated || !this.lastPosition || distance(this.lastPosition, world.position) > 18;
     this.seated = false;
-    this.cameraAngle = warp ? world.angle : mixAngle(this.cameraAngle, world.angle, 1 - Math.exp(-dt * 5.4));
+    this.cameraAngle = warp ? world.angle : mixAngle(this.cameraAngle, world.angle, 1 - Math.exp(-dt * (car ? 3.6 : 5.4)));
     const dx = Math.sin(this.cameraAngle);
     const dz = Math.cos(this.cameraAngle);
     const closeCar = car && this.nearCamera;

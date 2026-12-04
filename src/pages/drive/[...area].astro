@@ -28,7 +28,6 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
         <h1>Drive <span>&amp;</span> Ride</h1>
         <p>{stops[0]} to {stops.at(-1)}</p>
       </div>
-      <a href="/map/">Explore the Netherlands map <span aria-hidden="true">↗</span></a>
     </header>
     <nav class="area-picker" data-area-picker aria-label="Simulation areas">
       {DRIVE_AREAS.map((option) => (
@@ -76,11 +75,11 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
           </div>
           <div class="viewport-footer">
             <span data-viewport-status>{stops[0]}</span>
-            <a href="https://docs.3dbag.nl/en/copyright/">© 3DBAG by tudelft3d and 3DGI</a>
+            <a href="https://docs.3dbag.nl/en/copyright/" title="3D buildings © 3DBAG by tudelft3d and 3DGI">© 3DBAG</a>
           </div>
         </section>
         <div class="drive-dock" data-drive-dock hidden>
-          <p id="drive-controls" class="drive-keys"><strong>WASD</strong> or <strong>arrow keys</strong> to move · Hold <strong>↑ + ←/→</strong> to turn · <strong>Space</strong> to brake</p>
+          <p id="drive-controls" class="drive-keys"><strong>WASD</strong> or <strong>arrow keys</strong> to drive · <strong>Space</strong> to brake</p>
           <div class="drive-pad" aria-label="Driving controls" role="group">
             <button type="button" data-input="left" aria-label="Steer left" aria-keyshortcuts="A ArrowLeft"><span aria-hidden="true">←</span><span class="steer-label"> Left</span></button>
             <button type="button" data-input="right" aria-label="Steer right" aria-keyshortcuts="D ArrowRight"><span aria-hidden="true">→</span><span class="steer-label"> Right</span></button>
@@ -187,7 +186,7 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
                 placeholder="Room code (optional)" autocomplete="off" autocapitalize="off" spellcheck="false" />
               <button type="submit" data-room-join disabled>Join room</button>
             </form>
-            <p data-room-status role="status">AI traffic is on. Join a room to see other players.</p>
+            <p data-room-status role="status">Join a room to see other players.</p>
             <div class="room-actions" data-room-actions hidden>
               <button type="button" data-room-copy>Copy invite</button>
               <button type="button" data-room-leave>Leave room</button>
@@ -202,8 +201,9 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
         </div>
       </aside>
     </div>
-    <p class="drive-credit" data-drive-credit>
-      {hasTrain ? "Simulated shuttle. Select a station to start there." : "Select a starting point to explore the area."}
+    <details class="drive-credit" data-drive-credit>
+      <summary>Map data and credits</summary>
+      <p>
       Map data © <a href="https://www.kadaster.nl/zakelijk/registraties/basisregistraties/top10nl">Kadaster TOP10NL</a>
       and <a href="https://www.pdok.nl/introductie/-/article/pdok-luchtfoto-rgb-open-">aerial imagery © Beeldmateriaal / PDOK</a>.
       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Footways from <a href="https://api.pdok.nl/kadaster/bgt/ogc/v1/collections/wegdeel">Kadaster BGT</a>.
@@ -214,7 +214,8 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
       <a href="https://open.utrecht.nl/dataset/tellingen-verkeerslichten-2014/d3b15bd0-cce4-4981-91f8-1cb6cfb9d207">Utrecht</a>.
       Driving directions from <a href="https://www.pdok.nl/introductie/-/article/nationaal-wegen-bestand-nwb-wegen">Rijkswaterstaat NWB</a>.
       Geometry and markings adapted for the simulation.
-    </p>
+      </p>
+    </details>
     <dialog class="settings-dialog" id="drive-settings" data-drive-settings aria-labelledby="drive-settings-title">
       <div class="settings-bar">
         <h2 id="drive-settings-title">Drive &amp; Ride</h2>
@@ -222,7 +223,7 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
       </div>
       <div class="settings-content">
         <div data-settings-content></div>
-        <a class="settings-atlas" href="/atlas/">Explore the Netherlands Atlas →</a>
+        <a class="settings-atlas" href="/atlas/">Netherlands Atlas →</a>
       </div>
     </dialog>
   </main>
@@ -252,13 +253,14 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
     gap: 1.1rem;
     align-items: end;
     justify-content: space-between;
-    margin: 0 0 1rem;
+    margin: 0 0 .7rem;
   }
+  .drive-heading > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; }
   .drive-heading h1 {
-    font-size: clamp(2.45rem, 4.8vw, 4.2rem);
-    line-height: .96;
-    letter-spacing: -.06em;
-    margin: 0 0 .42rem;
+    font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+    line-height: 1;
+    letter-spacing: -.04em;
+    margin: 0;
   }
   .drive-heading h1 span { color: var(--mint); }
   .drive-heading p { color: var(--muted); margin: 0; font-size: 1.05rem; }
@@ -553,6 +555,8 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
   .room-panel button { padding: .38rem .55rem; white-space: nowrap; font-size: .74rem; }
   .room-panel p { margin: 0; color: var(--muted); font-size: .73rem; min-height: 1.4em; }
   .drive-credit { color: var(--muted); font-size: .73rem; line-height: 1.5; margin: .7rem 0 0; }
+  .drive-credit summary { width: fit-content; cursor: pointer; }
+  .drive-credit p { margin: .4rem 0 0; }
   .drive-credit a { color: var(--mint); }
   @media (max-width: 850px) {
     .drive { width: calc(100% - 24px); padding-top: 4.85rem; }
@@ -624,7 +628,7 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
     .road-alert { top: calc(var(--play-top) + 101px); left: var(--play-left); }
     .camera { top: calc(var(--play-top) + 52px); right: var(--play-right); }
     .camera button { min-height: 44px; }
-    .local-time { font-size: .67rem; }
+    .local-time { display: none; }
     .viewport-footer {
       bottom: calc(var(--pad-bottom) + var(--pad-height) + 6px);
       left: var(--play-left);

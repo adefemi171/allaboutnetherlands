@@ -23,3 +23,9 @@ node scripts/build-drive-zebras.mjs amsterdam
 Zebra crossings come from OpenStreetMap, which maps the painted crossing on the road. The NDW crossing signs stand at the kerb, often metres away, so they only place zebras in bundles without `zebras.json`.
 
 To refresh only the buildings, run `node scripts/build-drive-scenery.mjs amsterdam --buildings-only`. It re-bakes the 3DBAG meshes with each building's floor height (3DBAG LiDAR), its use (BAG register: shops get shopfronts) and its construction era, and keeps the aerial photos and route guides. Roofs take their colour from the aerial photos in the browser.
+
+## Atlas
+
+`/atlas/` draws the Netherlands as a strategy-game map: terrain hexes, a banner for every municipality, and lenses for height, people, home values and income.
+
+Rebuild its data with `node scripts/build-atlas.mjs`. It reads the 500 m grid from `npm run data` and downloads CBS land use, municipal borders and key figures into `.cache/atlas/` (about 120 MB on the first run). It writes `public/data/atlas.json` and `src/data/atlas-meta.json`.
