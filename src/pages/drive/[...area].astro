@@ -220,7 +220,10 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
         <h2 id="drive-settings-title">Drive &amp; Ride</h2>
         <form method="dialog"><button autofocus>Done</button></form>
       </div>
-      <div class="settings-content" data-settings-content></div>
+      <div class="settings-content">
+        <div data-settings-content></div>
+        <a class="settings-atlas" href="/atlas/">Explore the Netherlands Atlas →</a>
+      </div>
     </dialog>
   </main>
   <script>
@@ -729,6 +732,7 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
     .settings-bar h2 { margin: 0; font-size: 1.15rem; }
     .settings-bar button { padding: .45rem .8rem; }
     .settings-content { padding: .8rem; }
+    .settings-atlas { display: grid; align-items: center; min-height: 44px; margin-top: .55rem; color: var(--mint); font-size: .86rem; }
     .settings-content :is(button, .area-picker a, .custom-paint) { min-height: 44px; }
     .settings-content .area-picker a { display: grid; align-content: center; }
     .settings-content .you-options { grid-template-columns: 1fr; }

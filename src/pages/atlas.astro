@@ -1,0 +1,181 @@
+---
+import Base from "../layouts/Base.astro";
+import { atlas, layers, municipalityRoute, routes } from "../atlas/data";
+
+const number = new Intl.NumberFormat("en");
+const population = atlas.municipalities.reduce((total, municipality) => total + municipality.people, 0);
+const first = atlas.municipalities.find(({ code }) => code === "GM0344")!;
+const firstRoute = municipalityRoute(first.code)!;
+---
+
+<Base title="Netherlands Atlas" description="Explore the Netherlands as an interactive hex map with population, density and land area for every municipality." scene footer={false}>
+  <main id="main" class="atlas" data-atlas>
+    <header class="atlas-heading">
+      <div>
+        <h1>Netherlands <span>Atlas</span></h1>
+        <p>Explore real Dutch municipalities, one hex at a time.</p>
+      </div>
+      <div class="atlas-total"><strong>{number.format(population)}</strong><span>Residents · {atlas.municipalities.length} municipalities · {atlas.year}</span></div>
+    </header>
+
+    <div class="atlas-layout">
+      <section class="atlas-board" aria-label="Municipality map">
+        <div class="atlas-toolbar">
+          <div class="atlas-layers" role="group" aria-label="Map layer">
+            {Object.entries(layers).map(([id, layer]) => (
+              <button type="button" data-layer={id} aria-pressed={id === "people"}>{layer.name}</button>
+            ))}
+          </div>
+          <form class="atlas-search" data-atlas-search role="search">
+            <label class="visually-hidden" for="municipality-search">Find a municipality</label>
+            <input id="municipality-search" type="search" enterkeyhint="search" placeholder="Find a municipality" autocomplete="off" required />
+            <button type="submit">Find</button>
+            <ul class="atlas-suggestions" data-atlas-suggestions aria-label="Matching municipalities" hidden></ul>
+          </form>
+        </div>
+        <p class="atlas-feedback" data-atlas-feedback role="status" hidden></p>
+        <div class="atlas-map">
+          <canvas data-atlas-map tabindex="0" role="img" aria-label="Hex map of Dutch municipalities" aria-describedby="atlas-instructions">
+            Use the municipality search to read the same population, density and land area figures.
+          </canvas>
+          <div class="atlas-zoom" role="group" aria-label="Map zoom">
+            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+            <button type="button" data-zoom="reset" aria-label="Show the whole Netherlands">Fit</button>
+          </div>
+          <span class="atlas-north" aria-hidden="true">N ↑</span>
+          <a href="#municipality-details" class="atlas-selection" data-map-selection>{first.name} →</a>
+        </div>
+        <div class="atlas-legend">
+          <strong data-legend-title>{layers.people.label}</strong>
+          <ol data-legend aria-label="Map color scale"></ol>
+        </div>
+        <p id="atlas-instructions" class="visually-hidden">Tap a tile for its municipality. Drag, pinch or use the zoom buttons to navigate. With the map focused, arrow keys pan and plus or minus zoom.</p>
+      </section>
+
+      <aside class="atlas-details" id="municipality-details" aria-label="Municipality details">
+        <div class="atlas-municipality" aria-live="polite">
+          <p>Municipality</p>
+          <h2 data-municipality-name>{first.name}</h2>
+        </div>
+        <dl class="atlas-facts">
+          <div><dt>Population</dt><dd data-municipality-people>{number.format(first.people)}</dd></div>
+          <div><dt>Density</dt><dd><span data-municipality-density>{number.format(first.density)}</span> <small>per km²</small></dd></div>
+          <div><dt>Land area</dt><dd><span data-municipality-land>{number.format(first.land)}</span> <small>km²</small></dd></div>
+        </dl>
+        <a href={firstRoute.href} data-municipality-drive class="atlas-drive">Drive &amp; Ride · {firstRoute.name} →</a>
+        <div class="atlas-routes">
+          <h3>Drive &amp; Ride areas</h3>
+          {routes.map(({ href, name }) => <a href={href}>{name} <span aria-hidden="true">→</span></a>)}
+        </div>
+      </aside>
+    </div>
+    <p class="atlas-source">
+      <a href="https://api.pdok.nl/cbs/wijken-en-buurten-2025/ogc/v1?f=html&amp;lang=en">CBS Wijk- en Buurtkaart {atlas.year}</a>
+      © Kadaster / CBS via PDOK, <a href={atlas.license}>CC BY 4.0</a>. Boundaries were adapted to hexes.
+      Each hex shows the municipality at its centre. Population is measured on 1 January {atlas.year}.
+    </p>
+  </main>
+  <script>
+    import { startAtlas } from "../atlas/client";
+    const root = document.querySelector<HTMLElement>("[data-atlas]");
+    if (root) startAtlas(root);
+  </script>
+</Base>
+
+<style>
+  .atlas {
+    --atlas-bg: #10232e;
+    --atlas-panel: #152e3b;
+    --atlas-edge: #355360;
+    --atlas-ink: #eaf3ec;
+    --atlas-muted: #b6cbd0;
+    --atlas-accent: #eadea6;
+    width: min(94%, 1330px);
+    margin: 0 auto;
+    padding: calc(5.5rem + var(--safe-top)) 0 calc(1.5rem + var(--safe-bottom));
+    color: var(--atlas-ink);
+  }
+  .atlas [hidden] { display: none; }
+  .atlas-heading { display: flex; justify-content: space-between; align-items: end; gap: .75rem; margin-bottom: 1.1rem; }
+  .atlas-heading h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 4rem); line-height: .96; letter-spacing: -.05em; }
+  .atlas-heading h1 span { color: var(--atlas-accent); }
+  .atlas-heading p { margin: .5rem 0 0; color: var(--atlas-muted); }
+  .atlas-total { flex: none; text-align: right; }
+  .atlas-total strong { display: block; font-size: clamp(1.12rem, 3vw, 1.75rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .atlas-total span { color: var(--atlas-muted); font-size: .79rem; }
+  .atlas-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 280px); gap: 12px; align-items: start; }
+  .atlas-board, .atlas-details { border: 1px solid var(--atlas-edge); border-radius: 15px; background: var(--atlas-bg); }
+  .atlas-board { position: relative; overflow: hidden; }
+  .atlas-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 9px; }
+  .atlas-layers, .atlas-search { display: flex; align-items: stretch; gap: 5px; }
+  .atlas-search { position: relative; flex: 0 1 270px; }
+  .atlas button, .atlas input {
+    min-height: 42px;
+    min-width: 0;
+    padding: 0 .65rem;
+    border: 1px solid var(--atlas-edge);
+    border-radius: 8px;
+    background: var(--atlas-panel);
+    color: var(--atlas-ink);
+    font: inherit;
+  }
+  .atlas input { width: 100%; }
+  .atlas input::placeholder { color: var(--atlas-muted); }
+  .atlas-suggestions { position: absolute; z-index: 1; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 4px; background: var(--atlas-bg); border: 1px solid var(--atlas-edge); border-radius: 9px; list-style: none; }
+  .atlas-suggestions :global(button) { width: 100%; padding-inline: .5rem; border-color: transparent; background: transparent; text-align: left; }
+  .atlas button { font-size: .86rem; font-weight: 690; cursor: pointer; }
+  .atlas button[aria-pressed="true"] { border-color: var(--atlas-accent); color: #1d292f; background: var(--atlas-accent); }
+  .atlas button:hover { filter: brightness(1.13); }
+  .atlas :is(button, input, a, canvas):focus-visible { outline: 2px solid #fff3bd; outline-offset: -2px; }
+  .atlas-feedback { margin: 0; padding: .3rem .8rem .65rem; color: var(--atlas-accent); font-size: .84rem; }
+  .atlas-map { position: relative; height: clamp(390px, 61svh, 720px); background: #102a39; }
+  .atlas-map canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .atlas-map canvas[data-dragging] { cursor: grabbing; }
+  .atlas-zoom { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 6px; }
+  .atlas-zoom button { width: 44px; padding: 0; background: #132d39f5; }
+  .atlas-zoom button:not([data-zoom="reset"]) { font-size: 1.25rem; }
+  .atlas-north { position: absolute; top: 12px; right: 14px; color: var(--atlas-muted); font-size: .82rem; pointer-events: none; }
+  .atlas-selection { display: none; }
+  .atlas-legend { padding: .75rem; }
+  .atlas-legend strong { display: block; margin-bottom: .45rem; font-size: .83rem; }
+  .atlas-legend ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+  .atlas-legend :global(li) {
+    padding: .25rem .1rem;
+    border-top: 5px solid var(--swatch);
+    color: var(--atlas-muted);
+    font-size: clamp(.67rem, 2vw, .81rem);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .atlas-details { display: grid; gap: .9rem; padding: .95rem; }
+  .atlas-municipality p { margin: 0 0 .15rem; color: var(--atlas-muted); font-size: .83rem; }
+  .atlas-municipality h2 { margin: 0; color: var(--atlas-accent); font-size: 1.55rem; line-height: 1.14; }
+  .atlas-facts { display: grid; gap: 4px; margin: 0; }
+  .atlas-facts div { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; padding: .55rem; border-radius: 7px; background: var(--atlas-panel); }
+  .atlas-facts dt { color: var(--atlas-muted); font-size: .83rem; }
+  .atlas-facts dd { margin: 0; font-weight: 720; font-variant-numeric: tabular-nums; }
+  .atlas-facts small { color: var(--atlas-muted); font-size: .71rem; font-weight: 500; }
+  .atlas-drive, .atlas-routes a { color: var(--atlas-accent); text-decoration: none; font-size: .9rem; }
+  .atlas-drive { padding: .62rem .72rem; border: 1px solid #aa9d69; border-radius: 9px; }
+  .atlas :is(.atlas-routes a, .atlas-drive):hover { text-decoration: underline; }
+  .atlas-routes { display: grid; gap: .35rem; padding-top: .75rem; border-top: 1px solid var(--atlas-edge); }
+  .atlas-routes h3 { margin: 0; font-size: .94rem; }
+  .atlas-routes a { display: flex; justify-content: space-between; gap: .4rem; padding: .32rem 0; }
+  .atlas-source { margin: .75rem 0 0; color: var(--atlas-muted); font-size: .78rem; }
+  .atlas-source a { color: var(--atlas-accent); }
+  @media (max-width: 760px) {
+    .atlas { width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
+    .atlas-heading { align-items: start; flex-direction: column; gap: .45rem; }
+    .atlas-heading p { font-size: .9rem; }
+    .atlas-total { display: flex; gap: .45rem; align-items: baseline; }
+    .atlas-layout { grid-template-columns: minmax(0, 1fr); }
+    .atlas-layers { width: 100%; }
+    .atlas-layers button { flex: 1; }
+    .atlas-search { flex: 1 1 100%; }
+    .atlas-map { height: clamp(320px, 56svh, 570px); }
+    .atlas button, .atlas input { min-height: 44px; }
+    .atlas-details { scroll-margin-top: calc(4.5rem + var(--safe-top)); }
+    .atlas-selection { position: absolute; left: 10px; bottom: 12px; display: grid; align-items: center; min-height: 44px; padding: 0 .65rem; border: 1px solid var(--atlas-edge); border-radius: 8px; background: #132d39f5; color: var(--atlas-accent); font-size: .85rem; text-decoration: none; }
+  }
+</style>

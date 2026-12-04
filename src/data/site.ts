@@ -31,6 +31,7 @@ export const alsoBy = [
 export const nav = [
   { href: "/guides/", label: "Guides" },
   { href: "/map/", label: "Map" },
+  { href: "/atlas/", label: "Atlas" },
   { href: "/satellite/", label: "Satellite" },
   { href: "/drive/", label: "Drive & Ride" },
   { href: "/about/", label: "About" },
