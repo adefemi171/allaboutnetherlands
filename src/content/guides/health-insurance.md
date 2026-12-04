@@ -3,7 +3,7 @@ title: "Get Dutch health insurance"
 summary: "Who must take out Dutch basic health insurance, by when, what it covers and costs, and what happens if you stay uninsured."
 stage: arrive
 order: 6
-updated: 2026-11-15
+updated: 2026-12-03
 keyFacts:
   - label: "Deadline"
     value: "No later than 4 months after you arrive"
@@ -13,6 +13,8 @@ keyFacts:
     value: "No premium and no deductible, but they must be registered with an insurer"
   - label: "Healthcare allowance (2026)"
     value: "Income up to €40,857 if single, €51,142 with a partner"
+  - label: "Healthcare allowance (2027)"
+    value: "Income up to €43,017 without a benefits partner, €54,290 combined with one"
   - label: "Fine if uninsured (2026)"
     value: "€529.74"
 sources:
@@ -20,6 +22,8 @@ sources:
     url: "https://www.government.nl/documents/question-and-answer/health-insurance/when-do-i-need-to-take-out-health-insurance-if-i-come-to-live-in-the-netherlands"
   - title: "Government.nl: More Q&As about health insurance in the Netherlands"
     url: "https://www.government.nl/documents/question-and-answer/health-insurance/more-qas-about-health-insurance-in-the-netherlands"
+  - title: "Government.nl: When and how can I change my health insurance?"
+    url: "https://www.government.nl/documents/question-and-answer/health-insurance/when-and-how-can-i-change-my-health-insurance"
   - title: "Rijksoverheid: Ben ik verplicht een zorgverzekering af te sluiten?"
     url: "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/zorgverzekering/ben-ik-verplicht-een-zorgverzekering-af-te-sluiten"
   - title: "Rijksoverheid: Moet ik een zorgverzekering afsluiten als ik in Nederland ga werken?"
@@ -83,7 +87,6 @@ sources:
   - title: "CAK National Contact Point: Frequently asked questions (EHIC)"
     url: "https://cbhc.hetcak.nl/en/frequently-asked-questions/"
 needsCheck:
-  - "Healthcare allowance for 2027: the income limits and the table of amounts were not yet on the Dienst Toeslagen site on 15 November 2026. Only the 2027 asset limits and the expected maximum for a single person (€140 a month, announced in September 2026) were read."
   - "Premiums for 2027: no government or NZa overview of the 2027 premiums was found on 15 November 2026. The guide gives the government's September estimate (€169 a month) and one insurer's own figure (DSW). The real average for 2027 is still open."
   - "If you insure within 4 months, cover goes back to your arrival date (Health Insurance Act, article 5). That you also pay premium back to that date was not read in so many words on an official page, so it is not stated."
   - "Residents insured in another EU country: how you register an S1 form in the Netherlands was not found on a government page. The SVB only points to the insurer CZ for the 'Verdragspolis'. The guide says no more than that."
@@ -153,6 +156,10 @@ A visit to the GP, midwife care, maternity care and district nursing do not coun
 
 The €400 for 2027 was set by a regulation in the Staatscourant of 25 September 2026. Some Rijksoverheid pages still show €385 for 2027. The regulation is the law.
 
+## Changing your insurer at the end of the year
+
+Choose a new basic policy by 31 December and the new insurer can cancel your old one for you. If you cancel it yourself by 31 December, take out replacement insurance before 1 February. The new policy will cover you from 1 January. Check whether your preferred providers are contracted and read the terms of any supplementary cover before switching. [Government.nl switching rules](https://www.government.nl/documents/question-and-answer/health-insurance/when-and-how-can-i-change-my-health-insurance)
+
 ## Supplementary insurance
 
 Supplementary insurance (*aanvullende verzekering*) is optional. It can pay for dental care, physiotherapy or glasses. An insurer may refuse you for it. You may buy it from a different insurer than your basic insurance.
@@ -167,13 +174,13 @@ If your income is low, the government pays part of your premium. This is the hea
 
 The allowance in 2026 is at most €129 a month if you are single, or €246 a month together with a partner. The higher your income, the less you get.
 
-What is known for 2027:
+The conditions and amounts for 2027:
 
-- the asset limits go down: at most €119,122 on 1 January 2027 if single, or €158,748 together
-- the government expects a maximum of €140 a month for a single person
-- the income limits for 2027 are not published yet
+- annual income up to €43,017 without a benefits partner or €54,290 combined with one
+- assets on 1 January 2027 up to €119,122 without a benefits partner or €158,748 combined with one
+- up to €140 a month without a benefits partner or €270 a month combined with one, depending on income
 
-Do you get the allowance now, and will your assets be above the new limit? Report this in Mijn toeslagen by 8 December 2026.
+If you already receive the allowance and expect to exceed the new asset limit on 1 January, Dienst Toeslagen asks you to report the estimate in *Mijn toeslagen* by **8 December 2026** to avoid overpayment. [Eligibility rules](https://www.belastingdienst.nl/wps/wcm/connect/nl/zorgtoeslag/content/kan-ik-zorgtoeslag-krijgen) · [Allowance tables](https://www.belastingdienst.nl/wps/wcm/connect/nl/zorgtoeslag/content/hoeveel-zorgtoeslag)
 
 You apply at the Benefits office (*Dienst Toeslagen*) with your BSN and [DigiD](/guides/digid/). You can apply for 2026 until 31 December 2027. Report changes in your income.
 

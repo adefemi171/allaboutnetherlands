@@ -48,6 +48,8 @@ This checklist is for anyone moving to the Netherlands for more than 4 months, t
 
 Coming from Nigeria or elsewhere in West Africa? The regional guide covers document legalisation, inviting family and the Naija @ Netherlands community directory. [Moving from Nigeria or West Africa](/guides/moving-from-nigeria-or-west-africa/)
 
+Arriving around Christmas or New Year? See the rail timetable changes, holiday dates and insurance deadlines in [December 2026 in the Netherlands](/guides/december-2026/).
+
 ## Before you leave
 
 1. **Check whether you need a residence permit.** EU, EEA and Swiss citizens do not need one. Everyone else does, and for most people the application starts before they travel. See [Residence permits](/guides/residence-permits/).

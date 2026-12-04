@@ -27,6 +27,8 @@ sources:
 
 If you’re moving for work, university or to join family, start with the [Netherlands moving checklist](/guides/move-to-the-netherlands/). This guide covers steps that often depend on where you live, which passport you hold and where your documents were issued.
 
+Travelling over Christmas? The [December 2026 guide](/guides/december-2026/#christmas-and-new-year) covers the Lagos consulate’s holiday closures and Dutch public holidays.
+
 ## Before you travel
 
 1. **Check your residence route and entry visa.** If you hold a Nigerian passport, you usually need an MVV, the Dutch long-stay entry visa. Check the IND’s exemptions for your situation. If you need an MVV and the IND approval letter names Nigeria, follow the instructions for the Dutch consulate-general in Lagos. Use the location named in your letter. [IND MVV exemptions](https://ind.nl/en/mvv-exemptions) · [MVV sticker in Nigeria](https://www.netherlandsworldwide.nl/visa-the-netherlands/mvv-long-stay/apply-nigeria)
