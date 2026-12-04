@@ -517,8 +517,11 @@ export class DriveView {
       unit.rotation.set(-slope * world.train.direction, heading + (world.train.direction < 0 ? Math.PI : 0), 0, "YXZ");
     }
     const seated = train && this.trainView !== "outside";
-    if (this.camera.fov !== (seated ? 72 : 62)) {
-      this.camera.fov = seated ? 72 : 62;
+    // Preserve more of the street or cabin in a tall phone viewport.
+    const portraitFov = T.MathUtils.radToDeg(2 * Math.atan(0.39 / this.camera.aspect));
+    const fov = Math.max(seated ? 72 : 62, Math.min(87, portraitFov));
+    if (this.camera.fov !== fov) {
+      this.camera.fov = fov;
       this.camera.updateProjectionMatrix();
     }
     if (this.cabin) {

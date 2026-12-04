@@ -193,6 +193,25 @@ export async function startDrive(root: HTMLElement): Promise<void> {
   const viewport = query("[data-viewport]");
   const load = query("[data-load]");
   const reload = query<HTMLButtonElement>("[data-reload]");
+  const settings = query<HTMLDialogElement>("[data-drive-settings]");
+  const settingsButton = query<HTMLButtonElement>("[data-open-settings]");
+  const settingsContent = query("[data-settings-content]");
+  const areaPicker = query("[data-area-picker]");
+  const pilotOptions = query("[data-pilot-options]");
+  const credit = query("[data-drive-credit]");
+  const mobile = matchMedia("(max-width: 700px), (pointer: coarse) and (max-width: 1100px)");
+  settingsButton.addEventListener("click", () => {
+    settingsContent.append(areaPicker, pilotOptions, credit);
+    settings.showModal();
+  });
+  settings.addEventListener("close", () => {
+    query("[data-drive-grid]").before(areaPicker);
+    query("[data-journey-status]").before(pilotOptions);
+    settings.before(credit);
+  });
+  mobile.addEventListener("change", () => {
+    if (!mobile.matches && settings.open) settings.close();
+  });
   const trainSeats = root.querySelector<HTMLElement>("[data-train-seats]");
   const seatButtons = [...(trainSeats?.querySelectorAll<HTMLButtonElement>("[data-train-seat]") ?? [])];
   const trainViewButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-train-view]")];
@@ -374,8 +393,9 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     };
     window.addEventListener("blur", resetInput);
     document.addEventListener("visibilitychange", resetInput);
+    settingsButton.addEventListener("click", resetInput);
     window.addEventListener("keydown", (event) => {
-      if (world.mode === "train" || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (settings.open || world.mode === "train" || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       const target = event.target;
       if (!(target instanceof HTMLElement) || (target !== document.body && !root.contains(target))) return;
       if (target.closest("input, textarea, select, [contenteditable]")) return;
@@ -389,10 +409,12 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     });
     window.addEventListener("keyup", (event) => held.delete(event.code));
     viewport.addEventListener("pointerdown", (event) => {
-      if (!(event.target instanceof HTMLButtonElement)) viewport.focus({ preventScroll: true });
+      if (event.target === viewport || event.target === view.renderer.domElement) viewport.focus({ preventScroll: true });
     });
+    dock.addEventListener("contextmenu", (event) => event.preventDefault());
     for (const button of driveButtons) {
       button.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || settings.open) return;
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
         pressed.set(event.pointerId, button.dataset.input as keyof Input);
@@ -461,6 +483,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
         }
         clearRoadSpawn();
         notice.until = 0;
+        if (settings.open) settings.close();
         focus();
       });
     }
@@ -521,6 +544,12 @@ export async function startDrive(root: HTMLElement): Promise<void> {
         updateUI();
       });
     }
+    root.querySelector("[data-reader-close]")?.addEventListener("click", () => {
+      activity = "look";
+      view.trainActivity = activity;
+      updateUI();
+      focus();
+    });
     soundButton?.addEventListener("click", () => {
       audio.start();
       audio.setMuted(!audio.muted);
@@ -551,6 +580,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     function updateUI(): void {
       const train = world.mode === "train";
       const walk = world.mode === "walk";
+      if (root.dataset.currentMode !== world.mode) root.dataset.currentMode = world.mode;
       camera.hidden = train && trainSeats !== null;
       if (trainSeats) trainSeats.hidden = !train;
       if (train) {
@@ -600,7 +630,9 @@ export async function startDrive(root: HTMLElement): Promise<void> {
           : `Follow the mint arrows toward ${world.returning ? first : last}.`;
       }
       if (view.incomplete) message += " Some scenery could not load.";
-      setText(status, notice.until > performance.now() ? notice.message : message);
+      const showNotice = notice.until > performance.now();
+      if (status.hasAttribute("data-notice") !== showNotice) status.toggleAttribute("data-notice", showNotice);
+      setText(status, showNotice ? notice.message : message);
       setText(speed, String(Math.round(Math.abs(world.speed) * 3.6)));
       const street = world.mode === "train" ? null : streetNames.at(world.position, world.angle, world.mode);
       const local = nearbyLandmark(places.places, world.position, train ? "westerkade" : undefined);
@@ -614,7 +646,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       const routeLength = world.mode === "car" && world.returning ? lengths.carReturn
         : world.mode !== "walk" ? lengths[world.mode] : null;
       setText(routeDistance, routeLength ? `${routeLength} route` : "On foot");
-      setText(forwardLabel, walk ? "Walk forward" : "Accelerate");
+      setText(forwardLabel, walk ? "Walk forward" : world.mode === "bike" ? "Pedal" : "Accelerate");
       setText(reverseLabel, walk ? "Step back" : "Reverse");
       const signAhead = world.mode === "car" || world.mode === "bike"
         ? signs.ahead(world.position, world.angle, world.mode) : null;
@@ -671,10 +703,10 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     started = true;
     load.hidden = !graphicsLost;
     [...modeButtons, ...stationButtons, camera].forEach((button) => { button.disabled = false; });
-    // A first-time visitor sees the scene before the controls, so point at them once.
+    // Keep the first hint clear of the touch controls on phones.
     const startHint = query("[data-start-hint]");
-    startHint.innerHTML = matchMedia("(pointer: coarse)").matches
-      ? "Hold <kbd>Accelerate</kbd> below to move. <kbd>Left</kbd> and <kbd>Right</kbd> steer."
+    startHint.innerHTML = mobile.matches || matchMedia("(pointer: coarse)").matches
+      ? "Hold <kbd>↑</kbd> to move and <kbd>←</kbd> or <kbd>→</kbd> to steer."
       : "Press <kbd>↑</kbd> or <kbd>W</kbd> to move. <kbd>←</kbd> <kbd>→</kbd> steer, <kbd>Space</kbd> brakes.";
     startHint.hidden = false;
     updateUI();
