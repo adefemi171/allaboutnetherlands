@@ -2,6 +2,8 @@ import * as T from "three";
 import { CAR_PAINTS, fetchBinary, type Corridor, type DriveArea, type Point, type RoadMode } from "./data";
 import { distance, mixAngle, type Roads, type Simulation } from "./simulation";
 import { BuildingCollisions } from "./collisions";
+import { addBlocks, batchRigid } from "./batches";
+import { coachwork, paintwork } from "./bodywork";
 import { box, rod } from "./geometry";
 import { buildingMaterial, FACADE_FLAG } from "./facades";
 import { LocalScenery } from "./local-scenery";
@@ -60,17 +62,7 @@ function seatDriver(group: T.Group, you: AvatarLook): void {
 }
 
 function carModel(body: T.Material, lamps: VehicleLamps, you: AvatarLook): T.Group {
-  const group = new T.Group();
-  const frontWheels: T.Group[] = [];
-  box(group, body, 0, 0.57, 0, 1.79, 0.39, 4.05);
-  box(group, body, 0, 0.904, 1.34, 1.79, 0.28, 1.37);
-  box(group, body, 0, 0.875, -1.38, 1.79, 0.22, 1.28);
-  box(group, rubber, 0, 0.82, -0.045, 1.6, 0.10, 1.48);
-  for (const x of [-0.83, 0.83]) {
-    box(group, body, x, 0.873, -0.035, 0.13, 0.23, 1.5);
-    box(group, rubber, x, 0.979, -0.055, 0.105, 0.04, 1.39);
-    box(group, body, x * 1.11, 1.045, 0.58, 0.2, 0.085, 0.13);
-  }
+  const { group, frontWheels } = coachwork(body, lamps, true);
   seatDriver(group, you);
 
   const windshield = new T.MeshStandardMaterial({
@@ -81,42 +73,32 @@ function carModel(body: T.Material, lamps: VehicleLamps, you: AvatarLook): T.Gro
     rod(group, rubber, 0.021, new T.Vector3(x, 1.036, 0.767), new T.Vector3(x, 1.396, 0.553));
   }
   rod(group, rubber, 0.019, new T.Vector3(-0.728, 1.396, 0.553), new T.Vector3(0.728, 1.396, 0.553));
-  box(group, rubber, 0, 0.48, -2.05, 1.67, 0.16, 0.12);
-  box(group, ivory, 0, 0.69, -2.04, 0.46, 0.15, 0.1);
-  for (const x of [-0.79, 0.79]) {
-    box(group, lamps.rear, x * 0.86, 0.87, -2.045, 0.32, 0.16, 0.06);
-    box(group, lamps.front, x * 0.86, 0.87, 2.045, 0.29, 0.17, 0.06);
-    for (const z of [-1.23, 1.23]) {
-      const wheel = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, 0.23, 16), rubber);
-      wheel.rotation.z = Math.PI / 2;
-      // Each wheel sits in a pivot, so the front pair can turn with the steering.
-      const pivot = new T.Group();
-      pivot.position.set(x, 0.32, z);
-      pivot.add(wheel);
-      group.add(pivot);
-      if (z > 0) frontWheels.push(pivot);
-    }
-  }
-  group.rotation.order = "YXZ";
+
   group.userData.frontWheels = frontWheels;
   return group;
 }
 
-function bikeModel(you: AvatarLook): T.Group {
+function bikeModel(you: AvatarLook) {
   const group = new T.Group();
   const frame = paint("#f48b3d");
   const { top: jacket, skin } = you;
-  const trousers = paint("#233d49");
+  const trousers = you.trousers;
+  const hubs: T.Group[] = [];
   const p = (y: number, z: number, x = 0) => new T.Vector3(x, y, z);
   for (const z of [-0.57, 0.64]) {
     const wheel = new T.Mesh(new T.TorusGeometry(0.34, 0.031, 6, 20), rubber);
     wheel.rotation.y = Math.PI / 2;
-    wheel.position.set(0, 0.36, z);
-    group.add(wheel);
-    for (const a of [0, Math.PI / 3, Math.PI * 2 / 3]) {
-      rod(group, ivory, 0.009, p(0.36 + Math.cos(a) * 0.33, z + Math.sin(a) * 0.33),
-        p(0.36 - Math.cos(a) * 0.33, z - Math.sin(a) * 0.33));
+    const hub = new T.Group();
+    hub.position.set(0, .36, z);
+    hub.add(wheel);
+    for (let i = 0; i < 9; i++) {
+      const a = i * Math.PI / 9;
+      rod(hub, ivory, .004, p(Math.cos(a) * .33, Math.sin(a) * .33),
+        p(-Math.cos(a) * .33, -Math.sin(a) * .33));
     }
+    batchRigid(hub);
+    group.add(hub);
+    hubs.push(hub);
   }
   const crank = p(0.42, -0.07);
   const saddle = p(0.92, -0.24);
@@ -132,13 +114,49 @@ function bikeModel(you: AvatarLook): T.Group {
   head.position.copy(p(1.58, 0.13));
   group.add(head);
   you.addHair(group, 0, 1.58, 0.13, 0.105);
-  for (const x of [-0.13, 0.13]) {
-    const knee = p(0.75, 0.12, x);
-    rod(group, trousers, 0.063, p(1.05, -0.21, x * 0.7), knee);
-    rod(group, trousers, 0.051, knee, p(0.49, -0.09, x));
-    rod(group, jacket, 0.049, p(1.38, 0.07, x), p(1.04, 0.42, x * 1.85));
+  // Back rack, reflector, grips and the step-through frame.
+  box(group, rubber, 0, .754, -.613, .16, .026, .43);
+  box(group, scarlet, 0, .735, -.837, .093, .05, .02);
+  const legs = [-.135, .135].map((x) => {
+    rod(group, rubber, .012, p(.36, -.57, x/2), p(.75, -.77, x/2));
+    rod(group, jacket, .049, p(1.38, .07, x), p(1.04, .42, x * 1.85));
+    const thigh = new T.Mesh(new T.CylinderGeometry(.075, .057, 1, 10), trousers);
+    const shin = new T.Mesh(new T.CylinderGeometry(.056, .038, 1, 10), trousers);
+    const pedal = new T.Mesh(new T.CylinderGeometry(.015, .015, 1, 8), rubber);
+    group.add(thigh, shin, pedal);
+    const shoe = box(group, ivory, x, 0, 0, .112, .073, .23);
+    return { x, thigh, shin, pedal, shoe, hip: p(1.01, -.21, x), knee: p(0,0,x), ankle: p(0,0,x), axle: p(crank.y,crank.z,x) };
+  });
+  const direction = new T.Vector3(), axis = new T.Vector3(0,1,0);
+  function connect(mesh: T.Mesh, start: T.Vector3, end: T.Vector3) {
+    direction.subVectors(start, end);
+    mesh.position.copy(start).lerp(end, .5);
+    mesh.scale.y = direction.length();
+    mesh.quaternion.setFromUnitVectors(axis, direction.normalize());
   }
-  return group;
+  let crankAngle = 0;
+  function roll(metres: number) {
+    for (const hub of hubs) hub.rotation.x += metres / .36;
+    crankAngle += metres * 1.32;
+    for (const { x, thigh, shin, pedal, shoe, hip, knee, ankle, axle } of legs) {
+      const phase = crankAngle + (x < 0 ? Math.PI : 0);
+      ankle.set(x, .456 + .163 * Math.cos(phase), -.07 + .163 * Math.sin(phase));
+      // The forward intersection of two equal-length leg segments keeps
+      // both feet planted on opposite pedals throughout the crank cycle.
+      const dy = hip.y - ankle.y, dz = hip.z - ankle.z;
+      const offset = Math.sqrt(Math.max(0, .392 ** 2 / (dy * dy + dz * dz) - .25));
+      knee.copy(hip).lerp(ankle, .5);
+      knee.y -= dz * offset;
+      knee.z += dy * offset;
+      shoe.position.copy(ankle);
+      shoe.position.z += .035;
+      connect(thigh, hip, knee);
+      connect(shin, knee, ankle);
+      connect(pedal, axle, ankle);
+    }
+  }
+  roll(0);
+  return { group, roll };
 }
 
 function trainModel(): T.Group {
@@ -149,6 +167,10 @@ function trainModel(): T.Group {
   box(group, ivory, 0, 3.52, -0.1, 2.65, 0.20, 17.7);
   box(group, blue, 0, 2.57, 0, 2.88, 0.79, 18.55);
   box(group, rubber, 0, 0.53, 0, 2.57, 0.65, 17.8);
+  for (const z of [-5, 5]) {
+    box(group, ivory, 0, 3.71, z, 2.06, .23, 3.14);
+    for (let n = -3; n <= 3; n++) box(group, rubber, 0, 3.83, z + n * .31, 1.32, .04, .12);
+  }
   for (const x of [-1.452, 1.452]) {
     for (const z of [-7.3, -5.45, -3.6, -1.75, 0.1, 1.95, 3.8, 5.65, 7.5]) {
       box(group, glass, x, 2.63, z, 0.035, 0.61, 1.3);
@@ -159,7 +181,12 @@ function trainModel(): T.Group {
     }
   }
   for (const z of [-9.3, 9.3]) {
-    box(group, glass, 0, 2.63, z, 1.94, 0.72, 0.09);
+    const end = Math.sign(z);
+    box(group, rubber, 0, 2.55, z, 2.49, 1.32, .09);
+    box(group, glass, 0, 2.53, z + end*.06, 2.24, .93, .085);
+    box(group, rubber, 0, 2.52, z + end*.11, .069, .96, .03);
+    box(group, rubber, 0, .82, z, 2.58, .24, .15);
+    box(group, rubber, 0, .71, z + end*.13, .52, .31, .29);
     for (const x of [-0.95, 0.95]) box(group, z > 0 ? ivory : scarlet, x, 1.18, z, 0.28, 0.19, 0.12);
   }
   return group;
@@ -216,7 +243,7 @@ export class DriveGraphicsError extends Error {}
 
 export class DriveView {
   readonly renderer: T.WebGLRenderer;
-  readonly camera = new T.PerspectiveCamera(62, 1, 0.28, 980);
+  readonly camera = new T.PerspectiveCamera(62, 1, 0.28, 425);
   readonly scene = new T.Scene();
   readonly lighting: RoadLighting;
   private readonly ground: T.MeshLambertMaterial;
@@ -226,10 +253,11 @@ export class DriveView {
   private treeLight = new T.MeshLambertMaterial();
   readonly buildings = new BuildingCollisions();
   private loadedTiles = new Set<string>();
-  private solids = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   private tileGroups = new Map<string, { group: T.Group; ready: Promise<void>; finished: boolean }>();
   private failedTiles = new Set<string>();
-  private carPaint = new T.MeshStandardMaterial({ color: CAR_PAINTS[0].color, roughness: 0.36 });
+  private carPaint = paintwork(CAR_PAINTS[0].color);
+  private readonly tail = new T.MeshStandardMaterial({ color: "#bf281f", emissive: "#ff2418" });
+  braking = false;
   private readonly car: T.Group;
   /** How you look as driver, cyclist, walker and passenger. */
   readonly you = new AvatarLook(savedLook());
@@ -249,10 +277,28 @@ export class DriveView {
   private cameraAngle = 0;
   private lastPosition: Point | null = null;
   private lastTile = "";
-  private shadow = new T.Mesh(new T.CircleGeometry(1, 20),
-    new T.MeshBasicMaterial({ color: "#182829", transparent: true, opacity: 0.22, depthWrite: false }));
+  private streamingCell = "";
+  private shadow = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: `
+      varying vec2 offset;
+      void main() {
+        offset = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      varying vec2 offset;
+      void main() {
+        vec2 p = abs(offset);
+        float edge = length(p * p);
+        gl_FragColor = vec4(.04, .08, .1, .6 * (1. - smoothstep(.16, 1., edge)));
+      }`,
+  }));
   private lookAt = new T.Vector3();
   private lastPace = 0;
+  private maxRatio = 1;
+  private sampleSeconds = 0;
+  private sampleFrames = 0;
   private pitch = 0;
   private cameraTarget = new T.Vector3();
   nearCamera = false;
@@ -271,61 +317,46 @@ export class DriveView {
     }
     // Phones have dense screens and small GPUs. A lower ratio there keeps the frame rate up.
     const maxRatio = matchMedia("(pointer: coarse)").matches ? 1.25 : 1.6;
-    this.renderer.setPixelRatio(Math.min(maxRatio, window.devicePixelRatio));
+    this.maxRatio = Math.min(maxRatio, window.devicePixelRatio);
+    this.renderer.setPixelRatio(this.maxRatio);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = T.PCFShadowMap;
     this.renderer.domElement.setAttribute("aria-hidden", "true");
     this.viewport.prepend(this.renderer.domElement);
     this.lighting = new RoadLighting(this.scene, area.center);
     this.ground = this.lighting.surface({ vertexColors: true, side: T.DoubleSide });
-    this.car = carModel(this.carPaint, this.lighting.lamps, this.you);
-    this.scene.add(this.car, this.bike, this.walker.model);
+    this.car = carModel(this.carPaint, { ...this.lighting.lamps, rear: this.tail }, this.you);
+    for (const unit of this.train) batchRigid(unit);
+    this.scene.add(this.car, this.bike.group, this.walker.model);
     this.cabin = world.hasTrain ? trainCabin() : null;
     if (this.cabin) {
       this.cabin.add(this.passenger.model);
       this.scene.add(...this.train, this.cabin);
     }
-    this.solids.onBeforeCompile = (shader) => {
-      shader.uniforms.nightMix = this.lighting.darkness;
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nattribute float facadeSeed;\nvarying vec3 vFacade;")
-        .replace("#include <begin_vertex>", `#include <begin_vertex>
-          vFacade = vec3(dot(position.xz + modelMatrix[3].xz, vec2(-normal.z, normal.x)),
-            position.y, facadeSeed);`);
-      shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec3 vFacade;\nuniform float nightMix;")
-        .replace("#include <color_fragment>", `#include <color_fragment>
-          if (vFacade.z > 0.001 && vFacade.y > 0.65) {
-            vec2 span = vec2(2.45 + 0.9 * vFacade.z, 2.9 + 0.45 * vFacade.z);
-            vec2 cell = abs(fract((vFacade.xy + vec2(12.0 * vFacade.z, 0.06)) / span) - 0.5);
-            vec2 pixel = max(fwidth(vFacade.xy / span), vec2(0.003));
-            vec2 mask = 1.0 - smoothstep(vec2(0.23, 0.22) - pixel, vec2(0.23, 0.22) + pixel, cell);
-            vec2 brick = vec2(vFacade.x / 0.23, vFacade.y / 0.067);
-            brick.x += 0.5 * mod(floor(brick.y), 2.0);
-            vec2 joints = min(fract(brick), 1.0 - fract(brick));
-            float mortar = (1.0 - smoothstep(0.026, 0.09, min(joints.x, joints.y)))
-              * (1.0 - smoothstep(0.2, 0.75, max(fwidth(brick.x), fwidth(brick.y))));
-            float isBrick = smoothstep(0.012, 0.05, diffuseColor.r - diffuseColor.g);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.31, 0.26), 0.24 * mortar * isBrick);
-            float windowMask = mask.x * mask.y * (1.0 - smoothstep(0.22, 0.42, max(pixel.x, pixel.y)));
-            vec2 glassMask = 1.0 - smoothstep(vec2(0.193, 0.187) - pixel, vec2(0.193, 0.187) + pixel, cell);
-            float trim = clamp(windowMask - glassMask.x * glassMask.y, 0.0, 1.0);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.070, 0.093, 0.119), windowMask * 0.76);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.35, 0.28), trim * 0.70);
-            vec2 window = floor((vFacade.xy + vec2(12.0 * vFacade.z, 0.06)) / span);
-            float occupancy = fract(sin(dot(window, vec2(73.13, 43.83)) + vFacade.z * 527.0) * 9758.3);
-            totalEmissiveRadiance += vec3(0.40, 0.23, 0.087) * nightMix * step(0.86, occupancy)
-              * glassMask.x * glassMask.y * (1.0 - smoothstep(0.09, 0.17, max(pixel.x, pixel.y)));
-          }`);
-    };
     const fallback = new T.Mesh(new T.PlaneGeometry(this.map.bounds[0] + 1600, this.map.bounds[1] + 1600),
       this.lighting.surface({ color: "#9fb184" }));
     fallback.rotation.x = -Math.PI / 2;
     fallback.position.set(this.map.bounds[0] / 2, -0.17, this.map.bounds[1] / 2);
-    this.shadow.rotation.x = -Math.PI / 2;
     this.scene.add(fallback, this.shadow);
     this.scenery = new LocalScenery(this.scene, world, places, roads, area.id, this.lighting);
     this.arrows = new RoadArrows(this.scene, map, roads, signs);
     new ResizeObserver(() => this.resize()).observe(viewport);
     this.resize();
+  }
+
+  // Only the WebGL buffer changes size. The HUD, buttons and map stay at
+  // native resolution. Require sustained load and use a wide recovery band.
+  private adaptResolution(dt: number): void {
+    if (dt <= 0 || document.hidden) return;
+    this.sampleSeconds += dt;
+    this.sampleFrames++;
+    if (this.sampleSeconds < 2 || this.sampleFrames < 24) return;
+    const fps = this.sampleFrames / this.sampleSeconds;
+    this.sampleSeconds = this.sampleFrames = 0;
+    const current = this.renderer.getPixelRatio();
+    const next = fps < 28 ? Math.max(Math.min(.8, this.maxRatio), current - .2)
+      : fps > 54 ? Math.min(this.maxRatio, current + .1) : current;
+    if (Math.abs(current - next) > .01) this.renderer.setPixelRatio(next);
   }
 
   private resize(): void {
@@ -341,35 +372,42 @@ export class DriveView {
     const coords = geometry.getAttribute("position");
     const tint = geometry.getAttribute("color");
     if (coords.count % 40 !== 0) {
-      group.add(new T.Mesh(geometry, this.solids));
+      group.add(new T.Mesh(geometry, this.ground));
       return;
     }
-    const count = coords.count / 40;
-    const trunk = new T.InstancedMesh(this.treeTrunk, this.treeLight, count);
-    const crown = new T.InstancedMesh(this.treeCrown, this.treeLight, count);
+    const cells = new Map<number, number[]>();
+    for (let stem = 0; stem < coords.count; stem += 40) {
+      const key = Math.floor(coords.getX(stem) / 160) + 1024 * Math.floor(coords.getZ(stem) / 160);
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key)!.push(stem);
+    }
     const shape = new T.Object3D();
     const color = new T.Color();
-    for (let i = 0; i < count; i++) {
-      const stem = i * 40;
-      const leaves = stem + 20;
-      const x = (coords.getX(leaves) + coords.getX(leaves + 1)) / 2;
-      const z = (coords.getZ(leaves) + coords.getZ(leaves + 5)) / 2;
-      const height = coords.getY(stem + 2);
-      shape.position.set(x, height / 2, z);
-      shape.scale.set(0.15, height, 0.15);
-      shape.updateMatrix();
-      trunk.setMatrixAt(i, shape.matrix);
-      trunk.setColorAt(i, color.setRGB(tint.getX(stem), tint.getY(stem), tint.getZ(stem)));
-      const top = coords.getY(leaves + 2);
-      const radius = (coords.getX(leaves + 1) - coords.getX(leaves)) / 2;
-      shape.position.set(x, (height + top) / 2, z);
-      shape.scale.set(radius, (top - height) * 0.58, radius);
-      shape.rotation.y = (i * 2.39996) % (2 * Math.PI);
-      shape.updateMatrix();
-      crown.setMatrixAt(i, shape.matrix);
-      crown.setColorAt(i, color.setRGB(tint.getX(leaves), tint.getY(leaves), tint.getZ(leaves)));
+    for (const stems of cells.values()) {
+      const trunk = new T.InstancedMesh(this.treeTrunk, this.treeLight, stems.length);
+      const crown = new T.InstancedMesh(this.treeCrown, this.treeLight, stems.length);
+      for (const [i, stem] of stems.entries()) {
+        const leaves = stem + 20;
+        const x = (coords.getX(leaves) + coords.getX(leaves + 1)) / 2;
+        const z = (coords.getZ(leaves) + coords.getZ(leaves + 5)) / 2;
+        const height = coords.getY(stem + 2);
+        shape.position.set(x, height / 2, z);
+        shape.scale.set(0.15, height, 0.15);
+        shape.updateMatrix();
+        trunk.setMatrixAt(i, shape.matrix);
+        trunk.setColorAt(i, color.setRGB(tint.getX(stem), tint.getY(stem), tint.getZ(stem)));
+        const top = coords.getY(leaves + 2);
+        const radius = (coords.getX(leaves + 1) - coords.getX(leaves)) / 2;
+        shape.position.set(x, (height + top) / 2, z);
+        shape.scale.set(radius, (top - height) * 0.58, radius);
+        shape.rotation.y = (i * 2.39996) % (2 * Math.PI);
+        shape.updateMatrix();
+        crown.setMatrixAt(i, shape.matrix);
+        crown.setColorAt(i, color.setRGB(tint.getX(leaves), tint.getY(leaves), tint.getZ(leaves)));
+      }
+      trunk.castShadow = crown.castShadow = true;
+      group.add(trunk, crown);
     }
-    group.add(trunk, crown);
     geometry.dispose();
   }
 
@@ -416,9 +454,11 @@ export class DriveView {
       this.failedTiles.delete(key);
       if (trees) this.addTrees(trees, group);
       const solids = buildings ? buildingMaterial(this.lighting.darkness, this.map.tileSize) : null;
-      if (buildings && solids) group.add(new T.Mesh(buildings, solids.material));
+      if (buildings && solids) addBlocks(group, buildings, solids.material);
+      this.lighting.invalidateShadows();
       if (flat) {
         const surface = new T.Mesh(flat, this.ground);
+        surface.receiveShadow = true;
         group.add(surface);
         const photo = await this.addAerial(flat, surface, key);
         if (photo) solids?.setRoofPhoto(photo);
@@ -435,16 +475,33 @@ export class DriveView {
     return ready;
   }
 
+  private cellAt(x: number, z: number): string {
+    return `${Math.floor(x / 64)}:${Math.floor(z / 64)}`;
+  }
+
   async loadAround([x, z]: Point): Promise<void> {
     const size = this.map.tileSize;
     const col = Math.floor(x / size);
     const row = Math.floor(z / size);
     const key = `${col}-${row}`;
-    if (key === this.lastTile) return this.tileGroups.get(key)?.ready;
+    const cell = this.cellAt(x, z);
+    if (key === this.lastTile && cell === this.streamingCell && this.tileGroups.has(key)) {
+      return this.tileGroups.get(key)?.ready;
+    }
     this.lastTile = key;
-    const near = this.map.tiles.filter(([c, r]) => Math.abs(c - col) <= 1 && Math.abs(r - row) <= 1);
+    this.streamingCell = cell;
+    // Prefetch past the fog horizon before a cyclist, car or train crosses a
+    // tile boundary. A wider retention band avoids churn at the threshold.
+    const near = this.map.tiles.filter(([c, r]) => {
+      const dx = Math.max(0, c * size - x, x - (c + 1) * size);
+      const dz = Math.max(0, r * size - z, z - (r + 1) * size);
+      const reach = this.tileGroups.has(`${c}-${r}`) ? 690 : 565;
+      return dx * dx + dz * dz < reach * reach;
+    });
     const adjacent = new Set(near.map(([c, r]) => `${c}-${r}`));
     for (const [id, entry] of this.tileGroups) {
+      // A detached tile owns one facade material shared by all its blocks.
+      let facade: T.Material | undefined;
       entry.group.visible = adjacent.has(id);
       if (entry.group.visible || !entry.finished) continue;
       for (const mesh of entry.group.children as T.Mesh<T.BufferGeometry, T.Material>[]) {
@@ -454,9 +511,10 @@ export class DriveView {
           mesh.material.map.dispose();
           mesh.material.dispose();
         } else if (mesh.material.userData.perTile) {
-          mesh.material.dispose();
+          facade = mesh.material;
         }
       }
+      facade?.dispose();
       this.scene.remove(entry.group);
       this.tileGroups.delete(id);
     }
@@ -495,19 +553,21 @@ export class DriveView {
   }
 
   frame(world: Simulation, dt: number, roadCars: readonly RoadPose[] = []): void {
-    void this.loadAround(world.position).catch(() => {});
     const [x, z] = world.position;
+    if (this.cellAt(x, z) !== this.streamingCell) void this.loadAround(world.position).catch(() => {});
     const car = world.mode === "car";
     const bike = world.mode === "bike";
     const train = world.mode === "train";
     const walk = world.mode === "walk";
-    this.lighting.refresh();
+    this.adaptResolution(dt);
+    this.lighting.update(world.position, dt);
     this.lighting.headlamps(car ? { point: world.position, angle: world.angle } : null, roadCars, world.position);
     this.car.visible = car;
-    this.bike.visible = bike;
+    this.bike.group.visible = bike;
+    if (bike) this.bike.roll(world.speed * dt);
     this.arrows.follow(world);
     if (car || bike) {
-      const vehicle = car ? this.car : this.bike;
+      const vehicle = car ? this.car : this.bike.group;
       vehicle.position.set(x, 0.07, z);
       vehicle.rotation.y = world.angle;
       // The body leans out of a corner, squats under power and dips under braking.
@@ -516,6 +576,7 @@ export class DriveView {
       this.lastPace = pace;
       this.pitch += (push - this.pitch) * (1 - Math.exp(-dt * 6));
       if (car) {
+        this.tail.emissiveIntensity = this.braking ? 3 : this.lighting.state.headlights ? .85 : .07;
         vehicle.rotation.z = world.steer * Math.min(1, pace / 9) * 0.05;
         vehicle.rotation.x = -this.pitch * 0.028;
         for (const wheel of vehicle.userData.frontWheels as T.Group[]) wheel.rotation.y = world.steer * 0.5;
@@ -527,7 +588,8 @@ export class DriveView {
     if (walk) this.walker.place(world.position, world.angle, world.speed, dt);
     if (!train) {
       this.shadow.position.set(x, 0.085, z);
-      this.shadow.scale.set(car ? 1.18 : walk ? 0.31 : 0.42, car ? 2.16 : walk ? 0.28 : 0.92, 1);
+      this.shadow.rotation.set(-Math.PI / 2, world.angle, 0, "YXZ");
+      this.shadow.scale.set(car ? 1.38 : walk ? 0.38 : 0.55, car ? 2.5 : walk ? 0.35 : 1.14, 1);
     }
     this.shadow.visible = !train;
     for (let i = 0; world.hasTrain && i < this.train.length; i++) {
@@ -579,11 +641,15 @@ export class DriveView {
     const dx = Math.sin(this.cameraAngle);
     const dz = Math.cos(this.cameraAngle);
     const closeCar = car && this.nearCamera;
-    const tail = walk ? (this.nearCamera ? 2.7 : 4.7) : this.nearCamera ? (train ? 5 : car ? 5.3 : 2.5) : (train ? 33 : car ? 9.2 : 6.5);
+    // Frame both coaches in portrait. The road camera preference stays on the road.
+    const portrait = this.camera.aspect < 0.85;
+    const tail = train ? (portrait ? 47 : 36) : walk ? (this.nearCamera ? 2.7 : 4.7)
+      : this.nearCamera ? (car ? 5.3 : 2.5) : (car ? 8.3 : 6.2);
     const railHeight = train ? this.scenery.height(world.train.distance) : 0;
-    const lift = walk ? (this.nearCamera ? 1.94 : 2.75) : this.nearCamera ? (train ? 5.3 : car ? 3.1 : 2.6) : (train ? 13 : car ? 5.4 : 4.0);
-    const side = train ? (this.nearCamera ? 3.7 : 13) : closeCar ? 1.4 : 0;
-    const lookAhead = train ? 17 : walk ? 3.6 : closeCar ? 4.2 : 9;
+    const lift = train ? (portrait ? 15 : 13) : walk ? (this.nearCamera ? 1.94 : 2.75)
+      : this.nearCamera ? (car ? 3.1 : 2.6) : (car ? 4.1 : 3.65);
+    const side = train ? (portrait ? 7 : 13) : closeCar ? 1.4 : 0;
+    const lookAhead = train ? (portrait ? -9 : 1) : walk ? 3.6 : closeCar ? 4.2 : car ? 7.2 : 9;
     const cameraX = x - dx * tail + dz * side;
     const cameraZ = z - dz * tail - dx * side;
     const viewHeight = train ? lift + railHeight : this.scenery.roadCameraHeight(cameraX, cameraZ, lift);

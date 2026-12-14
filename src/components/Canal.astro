@@ -1,0 +1,72 @@
+---
+/** A small, decorative canalside print for the reading pages. */
+const houses = [
+  { x: 24, y: 97, w: 51, color: "#b35438", gable: 1 },
+  { x: 76, y: 72, w: 49, color: "#183947", gable: 0 },
+  { x: 126, y: 89, w: 62, color: "#df9a58", gable: 2 },
+  { x: 189, y: 55, w: 48, color: "#9e432e", gable: 1 },
+  { x: 238, y: 76, w: 55, color: "#385866", gable: 2 },
+  { x: 294, y: 94, w: 45, color: "#bc633e", gable: 0 },
+];
+---
+<svg class="canal" viewBox="0 0 360 224" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="canal-sky" x2="0" y2="1">
+      <stop stop-color="#90bec7" />
+      <stop offset="1" stop-color="#fce8be" />
+    </linearGradient>
+    <linearGradient id="canal-water" x2="0" y2="1">
+      <stop stop-color="#438594"/>
+      <stop offset="1" stop-color="#438594" stop-opacity="0"/>
+    </linearGradient>
+    <path id="sash" d="M0 0h8v13H0zM4 0v13M0 5h8" stroke="#fff1d2" stroke-width="1" fill="#192d3e"/>
+    <g id="row">
+      {houses.map(({x,y,w,color,gable}) => (
+        <g transform={`translate(${x} ${y})`}>
+          <path fill={color} d={`M0 0H${w}V${171-y}H0Z`} />
+          <path fill={color} stroke="#ffedcd" stroke-width="2.7" d={gable === 0
+            ? `M0 0h6v-8h6v-8h6v-8h${w-36}v8h6v8h6v8h6`
+            : gable === 1 ? `M0 0L${w/2} -27 ${w} 0`
+            : `M0 0Q${w/3} -3 ${w/3} -15Q${w/2} -30 ${w*2/3} -15Q${w*2/3} -3 ${w} 0`} />
+          <path fill="#142234" opacity=".22" d={`M${w-4} 0h4v${171-y}h-4z`} />
+          <path d={`M1 1h${w-2} M1 ${143-y}h${w-2}`} stroke="#ffeaca" stroke-width="2" />
+          <use href="#sash" x={w/2-4} y="-13" />
+          {Array.from({ length: Math.floor((144-y)/21) }, (_, row) =>
+            [0,1,2].map(col => <use href="#sash" x={(col+.5)*w/3-4} y={126-y-row*21} />)
+          )}
+          <path d={`M${w*.62} ${170-y}v-21h11v21`} stroke="#ffe6bb" stroke-width="1.5" fill="#183743" />
+          <path d={`M5 ${149-y}h${w*.44}v13H5Z`} fill="#ffc16b" stroke="#fef2d4" />
+        </g>
+      ))}
+    </g>
+    <g id="elm">
+      <path d="M0 0v-47m0 27-9-13m9 8 11-17" stroke="#443634" stroke-width="3"/>
+      <path d="M-1-26C-23-18-27-48-15-52C-19-74 13-84 15-57C30-48 18-21-1-26" fill="#214f4b" />
+      <path d="M-17-40Q-25-47-14-55C-14-73 7-77 11-59Q-4-55 0-48Q-13-49-17-40" fill="#829452"/>
+    </g>
+  </defs>
+  <path d="M15 171a165 156 0 0 1 330 0" fill="url(#canal-sky)" />
+  <circle cx="133" cy="65" r="31" fill="#ffb053" />
+  <path d="M44 88h61M232 56h55M269 67h42M136 41h35" stroke="#fffbeb" stroke-width="3" stroke-linecap="round"/>
+  <path d="M62 36q5-1 8 4 2-6 7-6m197-9q4-1 8 4 1-5 7-5m1 16q4-2 7 3 2-5 6-5" stroke="#19374b" stroke-width="1.7" stroke-linecap="round"/>
+  <use href="#row" />
+  <use href="#elm" transform="translate(52 170) scale(1.05)"/>
+  <use href="#elm" transform="translate(291 170) scale(.93)"/>
+  <use href="#elm" transform="translate(322 170) scale(1.15)"/>
+  <path d="M6 176h348v43H6z" fill="url(#canal-water)"/>
+  <use href="#row" transform="translate(0 214) scale(1 -.22)" opacity=".29"/>
+  <path d="M6 173h348" stroke="#213e4a" stroke-width="7"/>
+  <path d="M1 169h358" stroke="#b48b64" stroke-width="2"/>
+  <g stroke="#122934" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="135" cy="161" r="7"/><circle cx="157" cy="161" r="7"/>
+    <path d="M135 161l5-12h13l-6 12h-12m12 0-9-15h-3m22 15-6-17h5"/>
+  </g>
+  <path d="M16 184h34m56 5h62m-87 10h32m44-20h40m68 16h43m-20-10h24m-75 21h24" stroke="#d7e7d8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M187 182h79l-9 7h-62Z" fill="#173745"/>
+  <path d="M198 181v-8h44l8 8Z" fill="#ee9955"/>
+  <path d="M202 177h35" stroke="#ffefd7" stroke-width="3" stroke-dasharray="6 3"/>
+</svg>
+
+<style>
+  .canal { display: block; width: 100%; height: auto; }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Vibration from "../components/Vibration.astro";
 import Base from "../layouts/Base.astro";
 import { ICONS, LENSES, YIELDS, meta } from "../atlas/data";
 
@@ -91,8 +92,9 @@ const lensNames = { terrain: "Terrain", ...Object.fromEntries(Object.entries(LEN
           <button type="button" data-lens={id} aria-pressed={id === "terrain"}>{name}</button>
         ))}
         <details class="atlas-credit">
-          <summary aria-label="Sources">i</summary>
+          <summary aria-label="Sources and settings">i</summary>
           <p>
+            <Vibration />
             Figures: <a href="https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/wijk-en-buurtstatistieken">CBS key figures</a> {vintage.income}–{vintage.people}.
             Borders: <a href="https://api.pdok.nl/cbs/wijken-en-buurten-2025/ogc/v1?f=html&amp;lang=en">CBS and Kadaster</a>.
             Land use: CBS Bestand Bodemgebruik {vintage.landUse}. Heights: AHN.

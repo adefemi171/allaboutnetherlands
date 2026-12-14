@@ -1,4 +1,5 @@
 ---
+import Vibration from "../../components/Vibration.astro";
 import Base from "../../layouts/Base.astro";
 import { getCollection } from "astro:content";
 import { CAR_PAINTS, DRIVE_AREAS, drivePath, type DriveArea } from "../../drive/data";
@@ -14,6 +15,12 @@ export function getStaticPaths() {
 const { area } = Astro.props as { area: DriveArea };
 const { stops, modes } = area;
 const hasTrain = modes.includes("train");
+const symbols = {
+  car: "M3 11l2-5h14l2 5m-18 0h18v7H3zM6 14h2m8 0h2M5 18v2m14-2v2",
+  bike: "M9 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0m14 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 16l4-7h7l-4 7H5m7 0L8 6H6m13 10-4-12h3",
+  walk: "M15 4a1.6 1.6 0 1 1-3.2 0A1.6 1.6 0 1 1 15 4M6 13l1-4 5-2 3 5 4 1m-7-6-2 7 5 3 1 5m-6-8-2 5-4 2",
+  train: "M5 15V6q0-3 3-3h8q3 0 3 3v9q0 3-3 3H8q-3 0-3-3zM5 11h14m-7-8v8m-4 3h1m6 0h1M9 18l-3 3m9-3 3 3",
+};
 const modeLabels = { car: "Car", bike: "Bike", walk: "Walk", train: "Train" };
 // Passengers can read the site's guides on the train.
 const guides = (await getCollection("guides")).toSorted((a, b) => a.data.order - b.data.order)
@@ -43,10 +50,11 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
       </div>
       <div class="drive-stage">
         <section class="viewport" data-viewport aria-label="3D simulation" tabindex="0" aria-describedby="drive-controls">
-          <div class="speedometer" aria-hidden="true">
+          <div class="speedometer" data-gauge aria-hidden="true">
             <strong data-speed>0</strong>
             <span>km/h</span>
           </div>
+          <span class="feedback" data-feedback aria-hidden="true" hidden></span>
           <p class="road-alert" data-road-alert hidden></p>
           <p class="start-hint" data-start-hint hidden></p>
           {hasTrain && (
@@ -93,7 +101,10 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
       <aside class="pilot-panel" aria-label="Pilot controls">
         <div class="mode-picker" role="group" aria-label="Travel mode">
           {modes.map((mode, i) => (
-            <button type="button" data-mode={mode} aria-pressed={i === 0} disabled>{modeLabels[mode]}</button>
+            <button type="button" data-mode={mode} aria-pressed={i === 0} disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={symbols[mode]} /></svg>
+              {modeLabels[mode]}
+            </button>
           ))}
         </div>
 
@@ -119,6 +130,7 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
             <button type="button" class="sound-toggle" data-train-sound aria-pressed="true">Sound on</button>
           </div>
 
+          <Vibration />
           <section class="you-picker" aria-labelledby="you-label">
             <div class="car-paint-label">
               <h2 id="you-label">You</h2>
@@ -236,9 +248,9 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
 
 <style>
   .drive {
-    --panel: #152932;
-    --inset: #10232c;
-    --edge: #35505a;
+    --panel: #132531;
+    --inset: #0c1b26;
+    --edge: #304954;
     --muted: #aec1c6;
     --ink: #f1f5f2;
     --mint: #96e7cd;
@@ -289,7 +301,7 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
     position: relative;
     isolation: isolate;
     /* Leave room for the control dock below on laptop-height windows. */
-    min-height: clamp(340px, calc(100svh - 360px), 680px);
+    min-height: clamp(340px, calc(100svh - 300px), 760px);
     overflow: hidden;
     background: #b6d2dd;
     border-radius: 16px;
@@ -302,12 +314,40 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
     left: 16px;
     padding: .5rem .8rem .28rem;
     border: 1px solid #d7f3ed54;
-    background: #102831e8;
     border-radius: 12px;
     display: flex;
     align-items: baseline;
     gap: .4rem;
+    overflow: hidden;
+    background: linear-gradient(130deg, #0b1c28fa, #0e2531d9);
+    font-family: var(--font-mono);
+    box-shadow: 0 4px 14px #08161e24;
   }
+  .speedometer::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--mint);
+    transform: scaleX(var(--pace, 0));
+    transform-origin: left;
+  }
+  .feedback {
+    position: absolute;
+    z-index: 1;
+    top: 22%;
+    left: 50%;
+    max-width: 90%;
+    transform: translateX(-50%);
+    padding: .35rem .7rem;
+    color: #fff6ea;
+    background: #732b21ef;
+    border-radius: .5rem;
+    pointer-events: none;
+    font-size: .9rem;
+    font-weight: 720;
+  }
+  .feedback[data-feedback="arrival"] { background: #0f393ded; color: var(--mint); }
   .speedometer strong { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .speedometer span { font-size: .75rem; color: #c1d6d9; }
   .camera { top: 16px; right: 16px; display: grid; justify-items: end; gap: .28rem; }
@@ -461,7 +501,7 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
   .pilot-panel > .pilot-options { display: contents; }
   .pilot-panel .room-panel { order: 1; }
   .mode-picker { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; padding: 4px; background: var(--inset); border-radius: 10px; }
-  .mode-picker button { padding: .54rem .2rem; background: transparent; border-color: transparent; font-size: .88rem; }
+  .mode-picker button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .28rem; line-height: 1.1; padding: .54rem .2rem; background: transparent; border-color: transparent; font-size: .88rem; }
   .mode-picker button[aria-pressed="true"] { background: var(--mint); color: #10343b; }
   .car-paint { display: grid; gap: .36rem; min-width: 0; }
   .car-paint-label { display: flex; align-items: baseline; justify-content: space-between; gap: .55rem; }
@@ -533,7 +573,25 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
     background: var(--inset);
   }
   .drive-pad button[data-held], .drive-pad button[data-input="throttle"] { background: var(--mint); color: #102831; }
-  .drive-pad button[data-held] { box-shadow: inset 0 0 0 2px #246452; }
+  .drive-pad button {
+    box-shadow: inset 0 -3px 0 #0003, 0 3px 6px #0001;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .drive-pad button[data-held] {
+    background: #62d7b4;
+    border-color: #dbfff3;
+    box-shadow: inset 0 3px 5px #0f575955, 0 0 0 2px #69d6b75c;
+  }
+  .drive-pad button[data-input="brake"][data-held] { background: #ff9a79; border-color: #ffd2be; }
+  @media (prefers-reduced-motion: no-preference) {
+    .drive-pad button[data-held] { transform: translateY(2px) scale(.96); }
+    .speedometer::after { transition: transform 110ms linear; }
+  }
+  @media (min-width: 851px) {
+    .drive-stage { position: sticky; top: calc(var(--header-offset) + 10px); align-self: start; }
+    .start-hint { display: none; }
+    .pilot-panel { background: linear-gradient(155deg, #182f3c, var(--panel) 46%); }
+  }
   .drive-pad button [aria-hidden] { margin-right: 2px; }
   .room-panel { border-top: 1px solid var(--edge); margin-top: auto; padding-top: .75rem; display: grid; gap: .45rem; }
   .drive-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -685,7 +743,15 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
       margin-inline: auto;
       background: #10232cf2;
     }
-    .mode-picker button { min-height: 44px; }
+    .mode-picker button { min-height: 44px; flex-direction: row; gap: .28rem; padding: .25rem .1rem; }
+    .mode-picker button svg { width: 17px; }
+    .start-hint { display: block; top: calc(var(--play-top) + 185px); bottom: auto; }
+    .feedback { top: 35%; }
+    .drive-pad button[data-input="brake"]:not([data-held]) { color: #ffb79f; border-color: #f9947866; }
+    @media (max-width: 360px) {
+      .mode-picker button svg { display: none; }
+      .drive-pad button { font-size: .67rem; }
+    }
     .journey-status {
       position: absolute;
       z-index: 2;
@@ -746,7 +812,8 @@ const description = `Explore ${area.name} on mapped streets and paths in the Dri
       .drive { --pad-height: 90px; }
       .settings-dialog { width: min(360px, calc(100% - var(--play-left) - var(--play-right))); max-height: calc(100dvh - var(--play-top) - var(--play-bottom)); margin-right: 0; }
       .viewport-footer { left: max(var(--play-left), 25%); right: max(var(--play-right), 25%); bottom: calc(var(--pad-bottom) + 6px); }
-      .start-hint { bottom: calc(var(--pad-bottom) + 42px); }
+      .start-hint { display: none; }
+      .feedback { top: var(--play-top); margin-top: 48px; }
       .reader, .reader[data-side="left"] { inset-inline: max(var(--play-left), 22%) max(var(--play-right), 22%); }
     }
   }

@@ -154,6 +154,29 @@ function at([x, z]: Point, angle: number, ahead: number, side: number): Point {
 
 export class TrafficSigns {
   private approaches: Approach[] = [];
+  private batches: { mesh: T.InstancedMesh; transforms: Float32Array }[] = [];
+  private lastX = Infinity;
+  private lastZ = Infinity;
+
+  // Keep the full inventory for rules and routes. Only upload nearby signs
+  // to the GPU, and only when we leave the previous 24 m neighbourhood.
+  follow([x, z]: Point): void {
+    if ((x - this.lastX) ** 2 + (z - this.lastZ) ** 2 < 24 ** 2) return;
+    this.lastX = x;
+    this.lastZ = z;
+    for (const { mesh, transforms } of this.batches) {
+      let count = 0;
+      for (let i = 0; i < transforms.length; i += 16) {
+        if ((transforms[i + 12] - x) ** 2 + (transforms[i + 14] - z) ** 2 > 285 ** 2) continue;
+        mesh.instanceMatrix.array.set(transforms.subarray(i, i + 16), count++ * 16);
+      }
+      mesh.count = count;
+      mesh.visible = count > 0;
+      mesh.instanceMatrix.clearUpdateRanges();
+      mesh.instanceMatrix.addUpdateRange(0, count * 16);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
   readonly zebraCrossings: WalkingLink[] = [];
 
   /**
@@ -222,16 +245,18 @@ export class TrafficSigns {
   }
 
   ahead(position: Point, heading: number, mode: RoadMode, kind?: Control): { kind: Control; distance: number } | null {
+    const sin = Math.sin(heading), cos = Math.cos(heading);
     let closest = 38;
     let next: { kind: Control; distance: number } | null = null;
     for (const entry of this.approaches) {
       if (kind && entry.kind !== kind) continue;
       if (entry.mode !== mode && entry.kind !== "crossing") continue;
+      const dx = entry.point[0] - position[0], dz = entry.point[1] - position[1];
+      if (dx * dx + dz * dz > 39 ** 2) continue;
       const alignment = Math.cos(entry.heading - heading);
       if (entry.kind === "crossing" ? Math.abs(alignment) < 0.78 : alignment < 0.80) continue;
-      const dx = entry.point[0] - position[0], dz = entry.point[1] - position[1];
-      const along = dx * Math.sin(heading) + dz * Math.cos(heading);
-      const across = Math.abs(dx * Math.cos(heading) - dz * Math.sin(heading));
+      const along = dx * sin + dz * cos;
+      const across = Math.abs(dx * cos - dz * sin);
       if (along < -0.35 || along >= closest || across > Math.min(3, entry.width + 0.5)) continue;
       closest = along;
       next = { kind: entry.kind, distance: Math.max(0, along) };
@@ -263,7 +288,13 @@ export class TrafficSigns {
       scratch.updateMatrix();
       backs.setMatrixAt(i, scratch.matrix);
     });
-    scene.add(posts, backs);
+    const register = (mesh: T.InstancedMesh) => {
+      mesh.frustumCulled = false;
+      this.batches.push({ mesh, transforms: new Float32Array(mesh.instanceMatrix.array) });
+      scene.add(mesh);
+    };
+    register(posts);
+    register(backs);
     for (const list of styles.values()) {
       const display = new T.InstancedMesh(board, face(list[0]), list.length);
       list.forEach((sign, i) => {
@@ -273,7 +304,7 @@ export class TrafficSigns {
         scratch.updateMatrix();
         display.setMatrixAt(i, scratch.matrix);
       });
-      scene.add(display);
+      register(display);
     }
     const points: number[] = [];
     function triangle(a: Point, b: Point, c: Point) {

@@ -1,0 +1,16 @@
+<label class="vibration" hidden>
+  <input type="checkbox" data-vibration />
+  Touch vibration
+</label>
+<style>
+  .vibration:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 44px;
+    font: 650 .85rem var(--font-sans);
+    color: inherit;
+    cursor: pointer;
+  }
+  .vibration input { width: 1.1rem; height: 1.1rem; accent-color: #69d6b7; }
+</style>

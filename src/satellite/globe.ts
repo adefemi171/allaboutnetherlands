@@ -310,9 +310,21 @@ export class SatelliteGlobe {
     this.bindInput();
     this.observeSize();
 
+    let inView = true;
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(canvas);
+    let lastFrame = -Infinity;
     const tick = (now: number) => {
       requestAnimationFrame(tick);
-      if (!document.hidden) this.step(now);
+      if (document.hidden || (!inView && !this.replay)) return;
+      // Preserve scrub and camera responsiveness. A settled view only has
+      // the slowly pulsing marker and two live catalogue updates per second.
+      const moving = this.replay?.playing || Number.isNaN(this.shown)
+        || Math.abs(this.goal.lat - this.view.lat) > .005
+        || Math.abs(((this.goal.lon - this.view.lon) % 360 + 540) % 360 - 180) > .005
+        || Math.abs(this.goal.dist - this.view.dist) > .0001;
+      if (!moving && !this.pointer && now - lastFrame < 65) return;
+      lastFrame = now;
+      this.step(now, inView);
     };
     requestAnimationFrame(tick);
   }
@@ -835,7 +847,9 @@ export class SatelliteGlobe {
     this.footprint.geometry.setFromPoints(ring);
   }
 
-  private step(now: number): void {
+  private lastStep = 0;
+
+  private step(now: number, inView: boolean): void {
     const time = this.clock(now);
     const date = new Date(time);
     // Live, the satellites barely move in half a second. A replay that
@@ -869,9 +883,12 @@ export class SatelliteGlobe {
       }
     }
 
+    // A replay's photo and timeline can still be visible below the globe.
+    if (!inView) return;
     // Ease the camera towards its goal, the short way round.
     const { view, goal } = this;
-    const a = 0.12;
+    const a = 1 - Math.exp(-Math.min(.1, (now - this.lastStep) / 1000) * 7.7);
+    this.lastStep = now;
     view.lat += (goal.lat - view.lat) * a;
     view.lon += ((((goal.lon - view.lon) % 360) + 540) % 360 - 180) * a;
     view.dist *= Math.exp(Math.log(goal.dist / view.dist) * a);

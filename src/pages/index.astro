@@ -27,6 +27,7 @@ const scenes = [
   preload={[
     { href: "/data/nl-grid.dat", as: "fetch" },
     { href: "/data/globe-land.bin", as: "fetch" },
+    { href: "/data/earth-day-small.jpg", as: "image" },
   ]}
 >
   <main id="main" class="story">
@@ -39,11 +40,10 @@ const scenes = [
           <p class="mono">
             52.16°N 5.39°E
           </p>
-          <h1>The Netherlands survival guide</h1>
+          <h1>The Netherlands <span>survival guide</span></h1>
           <p class="scene__lede">
-            Plain-language guides for people moving to the Netherlands: the
-            town hall, a place to live, a bank account, health insurance.
-            Each guide lists the official pages its facts come from.
+            Moving to the Netherlands? Find a home, register at the town hall
+            and set up your bank account and health insurance.
           </p>
           <p class="scene__actions">
             <a class="button" href="/guides/move-to-the-netherlands/">
@@ -263,11 +263,12 @@ const scenes = [
     max-width: 31rem;
   }
   .scene h1 {
-    font-size: clamp(2.7rem, 6.2vw, 5.2rem);
+    font-size: clamp(2.7rem, 5.75vw, 5.2rem);
     font-weight: 900;
     line-height: 0.98;
     letter-spacing: -0.03em;
   }
+  .scene h1 span { display: block; color: #ff9a47; }
   .scene h2 {
     font-size: clamp(2rem, 3.6vw, 3.1rem);
     line-height: 1.04;

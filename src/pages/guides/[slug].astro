@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import Canal from "../../components/Canal.astro";
 import Base from "../../layouts/Base.astro";
 import { findPlace } from "../../data/places";
 import { reportEndpoint } from "../../data/report";
@@ -45,6 +46,7 @@ const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 <Base title={data.title} description={data.summary}>
   <main id="main" class="wrap guide">
+    <div class="guide__intro">
     <header class="guide__head">
       <p class="mono">
         <a href="/guides/">Guides</a>{!data.supplemental && ` / ${stage.label} · Step ${step} of ${total}`}
@@ -53,6 +55,8 @@ const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
       <p class="guide__summary">{data.summary}</p>
       <p class="mono">Checked against official sources on {checked}</p>
     </header>
+    <div class="guide__art"><Canal /></div>
+    </div>
 
     <div class="guide__body">
       <article>
@@ -202,6 +206,17 @@ const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
   .guide {
     padding-top: clamp(2rem, 5vw, 4rem);
   }
+  .guide__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(14rem, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .guide__art { align-self: end; }
+  @media (max-width: 860px) {
+    .guide__intro { display: block; }
+    .guide__art { display: none; }
+  }
   .guide__head {
     max-width: 46rem;
   }
@@ -235,7 +250,11 @@ const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
   /* The short version, as a table of facts with a rule under each. */
   .facts {
-    border-top: 4px solid var(--text);
+    padding: .3rem clamp(.8rem, 2vw, 1.4rem) .5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--signal);
+    border-radius: 0 0 .65rem .65rem;
   }
   .facts h2 {
     padding-top: 0.8rem;

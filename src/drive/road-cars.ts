@@ -6,33 +6,27 @@ import { mixAngle } from "./simulation";
 import type { CarPose } from "./traffic";
 import { vehiclesOverlap, type RoadPose } from "./vehicle-contact";
 
-const body = new T.BoxGeometry(1.72, 0.66, 3.93);
-const windows = new T.BoxGeometry(1.48, 0.47, 1.91);
-const roof = new T.BoxGeometry(1.40, 0.10, 1.60);
-const tire = new T.BoxGeometry(0.25, 0.57, 0.64);
-const light = new T.BoxGeometry(0.31, 0.14, 0.04);
-const glass = new T.MeshStandardMaterial({ color: "#253a48", roughness: 0.3 });
-const rubber = new T.MeshStandardMaterial({ color: "#20272d" });
+import { coachwork, paintwork } from "./bodywork";
+
 const peerMarker = new T.MeshBasicMaterial({ color: "#95d8ff" });
 const diamond = new T.OctahedronGeometry(0.32);
 
-function model(online: boolean, lamps: VehicleLamps) {
-  const group = new T.Group();
-  const paint = new T.MeshStandardMaterial({ roughness: 0.45 });
-  function part(geometry: T.BufferGeometry, material: T.Material, x: number, y: number, z: number) {
-    const object = new T.Mesh(geometry, material);
-    object.position.set(x, y, z);
-    group.add(object);
+function trafficTemplate(lamps: VehicleLamps) {
+  const paint = paintwork("#ffffff");
+  return { group: coachwork(paint, lamps, false).group, paint };
+}
+
+function model(online: boolean, template: ReturnType<typeof trafficTemplate>) {
+  const group = template.group.clone();
+  const paint = paintwork("#ffffff");
+  for (const part of group.children) {
+    if (part instanceof T.Mesh && part.material === template.paint) part.material = paint;
   }
-  part(body, paint, 0, 0.7, 0);
-  part(windows, glass, 0, 1.13, -0.20);
-  part(roof, paint, 0, 1.36, -0.23);
-  for (const x of [-0.75, 0.75]) {
-    part(light, lamps.rear, x * 0.90, 0.81, -1.98);
-    part(light, lamps.front, x * 0.90, 0.82, 1.98);
-    for (const z of [-1.21, 1.24]) part(tire, rubber, x, 0.29, z);
+  if (online) {
+    const marker = new T.Mesh(diamond, peerMarker);
+    marker.position.y = 2.4;
+    group.add(marker);
   }
-  if (online) part(diamond, peerMarker, 0, 2.4, 0);
   return { group, paint, color: "" };
 }
 
@@ -44,7 +38,11 @@ export class RoadCars {
   private online = new Map<string, RoadCar>();
   private target = new T.Vector3();
 
-  constructor(private readonly lamps = vehicleLamps()) {}
+  private readonly template: ReturnType<typeof trafficTemplate>;
+
+  constructor(lamps = vehicleLamps()) {
+    this.template = trafficTemplate(lamps);
+  }
 
   private place(actor: RoadCar, { point, angle, color }: CarPose, blend: number,
     occupied?: (pose: RoadPose) => boolean): RoadPose | null {
@@ -78,7 +76,7 @@ export class RoadCars {
     occupied: (pose: RoadPose) => boolean): Peer[] {
     for (let i = 0; i < traffic.length; i++) {
       if (!this.traffic[i]) {
-        this.traffic[i] = model(false, this.lamps);
+        this.traffic[i] = model(false, this.template);
         this.group.add(this.traffic[i].group);
       }
       this.place(this.traffic[i], traffic[i], 1);
@@ -92,7 +90,7 @@ export class RoadCars {
       present.add(peer.id);
       let actor = this.online.get(peer.id);
       if (!actor) {
-        actor = model(true, this.lamps);
+        actor = model(true, this.template);
         actor.group.visible = false;
         this.online.set(peer.id, actor);
         this.group.add(actor.group);

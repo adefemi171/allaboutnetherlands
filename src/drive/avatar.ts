@@ -104,13 +104,26 @@ export class SeatedPassenger {
     const torso = new T.Group();
     torso.rotation.x = -0.1;
     this.model.add(torso);
-    box(torso, top, 0, 0.29, -0.04, 0.36, 0.52, 0.22);
-    box(torso, top, 0, 0.53, -0.04, 0.42, 0.1, 0.22);
+    round(torso, top, 0, 0.27, -0.04, 0.19, 0.32, 0.14);
+    round(torso, top, 0, 0.47, -0.045, 0.24, 0.11, 0.125);
+    round(torso, top, 0, 0.56, -0.04, 0.1, 0.05, 0.09);
+    for (const side of [-1, 1]) {
+      rod(torso, paper, 0.006, new T.Vector3(side * 0.04, 0.53, 0.06), new T.Vector3(side * 0.05, 0.37, 0.095));
+    }
     rod(torso, skin, 0.05, new T.Vector3(0, 0.56, -0.03), new T.Vector3(0, 0.66, -0.02));
     this.head.position.set(0, 0.76, -0.02);
     torso.add(this.head);
     round(this.head, skin, 0, 0, 0, 0.1, 0.125, 0.108);
     look.addHair(this.head, 0, 0, 0, 0.105);
+    for (const side of [-1, 1]) {
+      round(this.head, skin, side * 0.098, -0.014, 0, 0.017, 0.026, 0.016);
+      round(this.head, look.hair, side * 0.038, 0.003, 0.099, 0.008, 0.011, 0.006);
+    }
+    round(this.head, skin, 0, -0.018, 0.105, 0.012, 0.016, 0.014);
+    const smile = new T.QuadraticBezierCurve3(
+      new T.Vector3(-0.027, -0.046, 0.096), new T.Vector3(0, -0.061, 0.1), new T.Vector3(0.027, -0.046, 0.096),
+    );
+    this.head.add(new T.Mesh(new T.TubeGeometry(smile, 8, 0.003, 5), look.hair));
 
     // Headphones: a band over the crown and a cup over each ear.
     this.head.add(this.headphones);

@@ -1,3 +1,4 @@
+import { feedback } from "../scripts/feedback";
 import { CAR_PAINTS, DRIVE_AREAS, driveDataUrl, fetchAsset, fetchBinary, type Corridor, type GroundMode, type Mode, type Point } from "./data";
 import { DriveGraphicsError, DriveView } from "./scene";
 import type { TrainSeat, TrainView } from "./train-cabin";
@@ -191,6 +192,18 @@ function km(points: Point[]): string {
 export async function startDrive(root: HTMLElement): Promise<void> {
   const query = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const viewport = query("[data-viewport]");
+  const pulse = feedback(root);
+  const flash = query("[data-feedback]");
+  const gauge = query("[data-gauge]");
+  let flashTimer = 0;
+  function cue(label: string, kind: "impact" | "arrival" | "kerb") {
+    pulse(kind);
+    flash.textContent = label;
+    flash.dataset.feedback = kind;
+    flash.hidden = false;
+    clearTimeout(flashTimer);
+    flashTimer = window.setTimeout(() => { flash.hidden = true; }, kind === "arrival" ? 2800 : 850);
+  }
   const load = query("[data-load]");
   const reload = query<HTMLButtonElement>("[data-reload]");
   const settings = query<HTMLDialogElement>("[data-drive-settings]");
@@ -242,22 +255,20 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     if (!area) throw new Error("Unknown Drive & Ride area");
     const { first, last } = area;
     const assetUrl = driveDataUrl(area);
-    const [map, buffer, places, signData, walking, signals] = await Promise.all([
+    const [map, buffer, places, signData, walking, signals, zebras] = await Promise.all([
       fetchAsset(`${assetUrl}/corridor.json`).then((response) => response.json() as Promise<Corridor>),
       fetchBinary(`${assetUrl}/roads.bin`),
       fetchAsset(`${assetUrl}/places.json`).then((response) => response.json() as Promise<Places>),
       fetchAsset(`${assetUrl}/signs.json`).then((response) => response.json() as Promise<TrafficSign[]>),
       fetchBinary(`${assetUrl}/walking.bin`).then((data) => JSON.parse(new TextDecoder().decode(data)) as WalkingData),
       fetchAsset(`${assetUrl}/signals.json`).then((response) => response.json() as Promise<SignalData>),
+      fetchAsset(`${assetUrl}/zebras.json`).then((response) => response.json() as Promise<Point[]>).catch(() => undefined),
     ]);
     const [carCount, bikeCount] = new Uint32Array(buffer, 0, 2);
     const cars = new Float32Array(buffer, 8, carCount);
     const bikes = new Float32Array(buffer, 8 + carCount * 4, bikeCount);
     const roads = { car: new Roads(cars), bike: new Roads(bikes) };
     const walkways = new Walkways(walking.surfaces, walking.links);
-    // Painted zebras from OpenStreetMap. Older bundles place them from the NDW crossing signs.
-    const zebras = await fetchAsset(`${assetUrl}/zebras.json`)
-      .then((response) => response.json() as Promise<Point[]>).catch(() => undefined);
     const signs = new TrafficSigns(signData, roads, walkways, zebras);
     const world = new Simulation(map, roads, walkways, area.modes);
     const view = driveView = new DriveView(viewport, world, places, roads, signs, area, assetUrl);
@@ -412,8 +423,13 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       if (!control) return;
       event.preventDefault();
       held.set(event.code, control);
+      if (!event.repeat) syncButtons();
     });
-    window.addEventListener("keyup", (event) => held.delete(event.code));
+    function syncButtons() {
+      const active = new Set([...held.values(), ...pressed.values()]);
+      for (const button of driveButtons) button.toggleAttribute("data-held", active.has(button.dataset.input as keyof Input));
+    }
+    window.addEventListener("keyup", (event) => { if (held.delete(event.code)) syncButtons(); });
     viewport.addEventListener("pointerdown", (event) => {
       if (event.target === viewport || event.target === view.renderer.domElement) viewport.focus({ preventScroll: true });
     });
@@ -423,10 +439,13 @@ export async function startDrive(root: HTMLElement): Promise<void> {
         if (event.button !== 0 || settings.open) return;
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
-        pressed.set(event.pointerId, button.dataset.input as keyof Input);
+        const input = button.dataset.input as keyof Input;
+        pressed.set(event.pointerId, input);
+        syncButtons();
+        if (event.pointerType === "touch") pulse(input === "brake" ? "brake" : "tap");
       });
       function release(event: PointerEvent) {
-        pressed.delete(event.pointerId);
+        if (pressed.delete(event.pointerId)) syncButtons();
       }
       button.addEventListener("pointerup", release);
       button.addEventListener("pointercancel", release);
@@ -442,6 +461,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     function trainAction(): void {
       if (world.mode === "train") {
         if (world.alight(boardMode)) {
+          pulse("select");
           focus();
           clearRoadSpawn();
         }
@@ -449,6 +469,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       }
       const mode = world.mode;
       if (world.board()) {
+        pulse("select");
         boardMode = mode;
         audio.start();
         focus();
@@ -470,6 +491,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
           return;
         }
         if (world.switchGroundMode(mode)) {
+          pulse("select");
           notice.until = 0;
           focus();
           clearRoadSpawn();
@@ -494,6 +516,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       });
     }
     camera.addEventListener("click", () => {
+      pulse("tap");
       view.nearCamera = !view.nearCamera;
       camera.setAttribute("aria-pressed", String(view.nearCamera));
       setText(camera, view.nearCamera ? "Wide camera" : "Close camera");
@@ -501,6 +524,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     });
     for (const button of seatButtons) {
       button.addEventListener("click", () => {
+        pulse("tap");
         view.trainSeat = button.dataset.trainSeat as TrainSeat;
         audio.start();
         updateUI();
@@ -508,6 +532,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     }
     for (const button of trainViewButtons) {
       button.addEventListener("click", () => {
+        pulse("tap");
         view.trainView = button.dataset.trainView as TrainView;
         audio.start();
         updateUI();
@@ -639,7 +664,10 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       const showNotice = notice.until > performance.now();
       if (status.hasAttribute("data-notice") !== showNotice) status.toggleAttribute("data-notice", showNotice);
       setText(status, showNotice ? notice.message : message);
-      setText(speed, String(Math.round(Math.abs(world.speed) * 3.6)));
+      const kmh = Math.round(Math.abs(world.speed) * 3.6);
+      setText(speed, String(kmh));
+      const range = train ? 130 : walk ? 7 : world.mode === "bike" ? 35 : 100;
+      gauge.style.setProperty("--pace", String(Math.min(1, kmh / range)));
       const street = world.mode === "train" ? null : streetNames.at(world.position, world.angle, world.mode);
       const local = nearbyLandmark(places.places, world.position, train ? "westerkade" : undefined);
       setText(position, street ?? (train && at === null ? `To ${trainName}`
@@ -704,6 +732,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
     });
     await view.loadAround(world.position);
     world.ensureClearSpawn();
+    signs.follow(world.position);
     lights.frame(world.position);
     view.frame(world, 0);
     started = true;
@@ -715,12 +744,16 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       ? "Hold <kbd>↑</kbd> to move and <kbd>←</kbd> or <kbd>→</kbd> to steer."
       : "Press <kbd>↑</kbd> or <kbd>W</kbd> to move. <kbd>←</kbd> <kbd>→</kbd> steer, <kbd>Space</kbd> brakes.";
     startHint.hidden = false;
+    window.setTimeout(() => { startHint.hidden = true; }, 4600);
     updateUI();
     roomJoin.disabled = false;
     const inviteRoom = new URL(location.href).searchParams.get("room");
     if (inviteRoom && area.modes.includes("car")) room.join(inviteRoom);
     let previous = performance.now();
     let wasTrain = false;
+    let lastStop = world.currentStop;
+    let contact = false;
+    let lastImpact = -Infinity;
     view.renderer.setAnimationLoop((now) => {
       const dt = Math.max(0, Math.min((now - previous) / 1000, 0.075));
       previous = now;
@@ -729,7 +762,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
       const inputs = inactive();
       for (const key of held.values()) inputs[key] = true;
       for (const input of pressed.values()) inputs[input] = true;
-      for (const button of driveButtons) button.toggleAttribute("data-held", inputs[button.dataset.input as keyof Input]);
+      const approachSpeed = Math.abs(world.speed);
       const correction = room.takeCorrection();
       if (world.mode === "car" && correction && distance(world.position, correction[0]) < 3.5) {
         const [x, z, angle] = correction[1];
@@ -754,11 +787,24 @@ export async function startDrive(root: HTMLElement): Promise<void> {
           pose && pose.mode !== "walk" ? pose : undefined);
         world.step(dt / steps, inputs);
       }
+      const hit = world.obstacle === "building" || world.obstacle === "traffic";
+      const touching = world.mode !== "train" && (hit || (world.roadLimit && world.obstacle !== "scenery"));
+      if (!settings.open && touching && !contact && approachSpeed > .6 && now - lastImpact > 700) {
+        cue(hit ? (world.obstacle === "traffic" ? "Traffic" : "Building") : "Path edge", hit ? "impact" : "kerb");
+        lastImpact = now;
+      }
+      contact = touching;
+      const stop = world.currentStop;
+      if (wasTrain && world.mode === "train" && lastStop === null && stop !== null) {
+        cue(map.stops[stop].name, "arrival");
+      }
+      lastStop = stop;
       room.publish(world.mode === "car" ? { point: world.position, angle: world.angle, color: selectedPaint } : null, now);
       const current = playerPose();
       renderedPeers = roadCars.update(traffic.visible, room.peers, world.position, dt,
         (pose) => (current !== null && vehiclesOverlap(pose, current))
           || traffic.visible.some((car) => vehiclesOverlap(pose, car)));
+      signs.follow(world.position);
       lights.frame(world.position);
       if (world.mode === "train") {
         audio.update(world.train.speed, activity === "music", activity === "read" || activity === "quiet");
@@ -767,6 +813,7 @@ export async function startDrive(root: HTMLElement): Promise<void> {
         audio.stop();
       }
       wasTrain = world.mode === "train";
+      view.braking = inputs.brake || (inputs.reverse && world.speed > 0) || (inputs.throttle && world.speed < 0);
       view.frame(world, dt, [...traffic.visible, ...renderedPeers]);
       elapsed += dt;
       if (elapsed >= 0.09) {

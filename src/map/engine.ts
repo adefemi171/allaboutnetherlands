@@ -142,7 +142,7 @@ export class MapEngine {
       .catch(() => null);
     this.grid = await loadGrid(this.options.gridUrl);
     this.terrain = buildTerrain(this.grid, this.shared);
-    this.globe = await buildGlobe(dots, this.shared, this.terrain.dotHeight);
+    this.globe = await buildGlobe(dots, this.shared, this.terrain.dotHeight, () => { this.dirty = true; });
     this.scene.add(this.globe.group, this.terrain.group);
 
     this.labels = new Labels(this.options.labels, this.labelSpecs(), (id) =>
@@ -795,7 +795,10 @@ export class MapEngine {
     this.shared.uFogNear.value = hazy ? p.dist * (1.9 + 0.7 * relief) : 1e7;
     this.shared.uFogFar.value = hazy ? p.dist * (6 + 3 * relief) : 2e7;
     this.globe.update(p.dist);
-    this.terrain.update(relief);
+    // At orbital distances the national grid is smaller than the country
+    // label. Switch back to the full 500 m model before the mosaic fades.
+    this.terrain.group.visible = p.dist < 4500;
+    if (this.terrain.group.visible) this.terrain.update(relief);
     if (this.streets.update(p, g, since)) this.dirty = true;
     const heightAt = (x: number, z: number) => {
       const cell = this.grid.cellAt(x, z);

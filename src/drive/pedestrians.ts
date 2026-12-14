@@ -38,21 +38,22 @@ export class WalkingPerson {
     const jacket = you?.top ?? cloth[index % cloth.length];
     const tone = you?.skin ?? skin[index % skin.length];
     this.model.add(this.body);
-    box(this.body, jacket, 0, 1.14, 0, 0.36, 0.48, 0.23);
-    box(this.body, pants, 0, 0.89, 0, 0.33, 0.17, 0.22);
+    roundPart(this.body, jacket, 0, 1.14, 0, .207, .31, .144);
+    roundPart(this.body, jacket, 0, 1.31, 0, .24, .10, .129);
+    roundPart(this.body, pants, 0, 0.89, 0, .174, .123, .12);
     roundPart(this.body, tone, 0, 1.51, 0, 0.105, 0.135, 0.106);
     if (you) you.addHair(this.body, 0, 1.51, 0, 0.106);
     else roundPart(this.body, hair, 0, 1.58, -0.024, 0.107, 0.079, 0.105);
     for (const side of [-1, 1]) {
       const arm = new T.Group();
       arm.position.set(0.21 * side, 1.33, 0);
-      box(arm, jacket, 0, -0.171, 0, 0.118, 0.355, 0.13);
+      roundPart(arm, jacket, 0, -.166, .01, .068, .216, .078);
       roundPart(arm, tone, 0, -0.375, 0, 0.048, 0.075, 0.06);
       this.arms.push(arm);
       this.body.add(arm);
       const leg = new T.Group();
       leg.position.set(side * 0.092, 0.86, 0);
-      box(leg, pants, 0, -0.355, 0, 0.14, 0.71, 0.14);
+      rod(leg, pants, .075, new T.Vector3(), new T.Vector3(0, -.72, 0));
       box(leg, shoes, 0, -0.757, 0.063, 0.155, 0.132, 0.238);
       this.legs.push(leg);
       this.body.add(leg);
@@ -140,8 +141,14 @@ export class LocalPedestrians {
     this.visible = [];
     for (const actor of this.walkers) {
       const { path, person, dog, lead, length, crossing, speed } = actor;
+      if (distance(player, path.a) >= 155 && distance(player, path.b) >= 155) {
+        actor.elapsed += dt;
+        actor.pose = null;
+        person.model.visible = false;
+        if (dog && lead) dog.model.visible = lead.visible = false;
+        continue;
+      }
       const angle = Math.atan2(path.b[0] - path.a[0], path.b[1] - path.a[1]);
-      const near = distance(player, path.a) < 155 || distance(player, path.b) < 155;
       const pause = crossing ? 12 : 0;
       const leg = pause + length / speed;
       const loop = (actor.elapsed + dt) % (2 * leg);
@@ -156,7 +163,7 @@ export class LocalPedestrians {
       const intent = phase >= pause - 0.9 ? direction : undefined;
       const atKerb = crossing && travelled < 0.65;
       const candidate: RoadPose = { point, angle: direction, mode: "walk", travelHeading: intent, waiting: atKerb };
-      const clear = !near || !occupied(candidate);
+      const clear = !occupied(candidate);
       const moving = phase >= pause && clear;
       if (!crossing || clear) {
         actor.elapsed += dt;
@@ -166,7 +173,7 @@ export class LocalPedestrians {
         actor.pose = { ...actor.pose, travelHeading: atKerb ? undefined : intent, waiting: atKerb };
       }
       const pose = actor.pose;
-      person.model.visible = near && pose !== null && free(pose.point) && !occupied(pose);
+      person.model.visible = pose !== null && free(pose.point) && (pose === candidate ? clear : !occupied(pose));
       if (dog && lead) dog.model.visible = lead.visible = false;
       if (!person.model.visible || !pose) continue;
       this.visible.push(pose);
@@ -210,7 +217,7 @@ export function addFootwaySurfaces(scene: T.Scene, surfaces: WalkingSurface[], l
   const tiles = new Map<string, number[]>();
   for (const [kind, outer, ...inner] of surfaces) {
     if (!outer || outer.length < 3 || kind === 1) continue;
-    const key = `${Math.floor(outer[0][0] / 430)}:${Math.floor(outer[0][1] / 430)}`;
+    const key = `${Math.floor(outer[0][0] / 96)}:${Math.floor(outer[0][1] / 96)}`;
     if (!tiles.has(key)) tiles.set(key, []);
     const out = tiles.get(key)!;
     const ring = (line: Point[]) => line.map(([x, z]) => new T.Vector2(x, z));
@@ -220,8 +227,27 @@ export function addFootwaySurfaces(scene: T.Scene, surfaces: WalkingSurface[], l
     const vertices = [...contour, ...holes.flat()];
     for (const face of faces) for (const index of face) out.push(vertices[index].x, 0.074, vertices[index].y);
   }
-  const material = lighting.surface({ color: "#b0a69a", transparent: true, opacity: 0.25,
+  const material = lighting.surface({ color: "#c5b9ab", transparent: true, opacity: 0.55,
     depthWrite: false, side: T.DoubleSide });
+  // This is a flat, two-sided overlay, so a separate back-face pass is redundant.
+  material.forceSinglePass = true;
+  // Metre-based paving slabs follow the actual footway polygons and fade
+  // before their joints become subpixel. The surface still takes headlight colour.
+  const surface = material.onBeforeCompile;
+  material.customProgramCacheKey = () => "drive-paving";
+  material.onBeforeCompile = (shader, renderer) => {
+    surface.call(material, shader, renderer);
+    shader.vertexShader = "varying vec2 vPaving;\n" + shader.vertexShader
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n vPaving = position.xz / .3;");
+    shader.fragmentShader = "varying vec2 vPaving;\n" + shader.fragmentShader
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        vec2 joint = abs(fract(vPaving + .5) - .5);
+        vec2 footprint = fwidth(vPaving);
+        float px = max(.001, max(footprint.x, footprint.y));
+        float seam = 1. - smoothstep(.005, .005 + px, min(joint.x, joint.y));
+        float tile = fract(dot(floor(vPaving), vec2(.37, .168)));
+        diffuseColor.rgb *= 1. - (.42 * seam + .11 * tile) * (1. - smoothstep(.12,.45,px));`);
+  };
   for (const vertices of tiles.values()) {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));

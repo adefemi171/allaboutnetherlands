@@ -47,9 +47,16 @@ if (seed < 0.001) {
   // Roofs take their colour from the aerial photo of the same spot: real tiles, gravel,
   // solar panels and dormers. Tall roofs lean in the photo, so they keep the palette.
   if (hasRoofPhoto > 0.5 && vFacade.y < 26.0) {
-    diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(roofPhoto, vRoofUv).rgb * 1.08, 0.9);
+    diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(roofPhoto, vRoofUv).rgb, 0.24);
   }
+  // Courses of overlapping tiles, fading to the roof colour in the distance.
+  float course = vFacade.y * 5.;
+  float footprint = fwidth(course);
+  float slope = smoothstep(0.002, 0.02, footprint) * (1. - smoothstep(.18, .8, footprint));
+  diffuseColor.rgb *= 1. - .27 * slope * (1. - smoothstep(.03, .23, fract(course)));
 } else if (vFacade.y > 0.35) {
+  // A darker brick plinth and ambient occlusion where walls meet the street.
+  diffuseColor.rgb *= mix(.48, 1., smoothstep(.35, 1.22, vFacade.y));
   float storey = vInfo.x > 0.5 ? vInfo.x / 20.0 : 2.9 + 0.45 * seed;
   float use = vInfo.y;
   float era = vInfo.z;
@@ -83,8 +90,13 @@ if (seed < 0.001) {
       * step(0.45, vFacade.y) * (1.0 - step(storey * 0.72, vFacade.y));
     float fascia = step(storey * 0.77, vFacade.y) * (1.0 - step(storey * 0.94, vFacade.y));
     vec3 sign = 0.42 + 0.3 * cos(6.2831 * (seed * 3.7 + vec3(0.0, 0.33, 0.67)));
-    diffuseColor.rgb = mix(diffuseColor.rgb, sign, fascia * 0.9);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.17, 0.19), glass * 0.82);
+    diffuseColor.rgb = mix(diffuseColor.rgb, sign * .58, fascia);
+    float mullion = min(abs(across - width * .185), abs(vFacade.y - storey * .58));
+    float frame = 1. - smoothstep(.035, .035 + edge, mullion);
+    frame *= 1. - smoothstep(.08, .35, edge);
+    vec3 pane = mix(vec3(.015,.03,.044), vec3(.105,.21,.27), smoothstep(.65, 1.95, vFacade.y));
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(pane, vec3(.38,.34,.27), frame), glass);
+    glass *= 1. - frame;
     // Each shop is lit differently in the evening, and some have closed.
     float lit = fract(sin(floor((vFacade.x + 7.0 * seed) / width) * 91.7 + seed * 311.0) * 4375.5);
     totalEmissiveRadiance += vec3(0.95, 0.70, 0.42) * glass
@@ -96,11 +108,19 @@ if (seed < 0.001) {
     vec2 glassMask = 1.0 - smoothstep(glassSize - pixel, glassSize + pixel, cell);
     float windowMask = mask.x * mask.y * (1.0 - smoothstep(0.22, 0.42, max(pixel.x, pixel.y)));
     float trim = clamp(windowMask - glassMask.x * glassMask.y, 0.0, 1.0);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.070, 0.093, 0.119), windowMask * 0.76);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.35, 0.28), trim * 0.70);
+
     vec2 window = floor((vFacade.xy + vec2(12.0 * seed, 0.0)) / span);
     float occupancy = fract(sin(dot(window, vec2(73.13, 43.83)) + seed * 527.0) * 9758.3);
-    totalEmissiveRadiance += vec3(0.40, 0.23, 0.087) * nightMix * step(0.86, occupancy)
+    float pane = glassMask.x * glassMask.y;
+    float transom = 1.0 - smoothstep(.009, .009 + pixel.y, abs(fract(vFacade.y / storey) - .59));
+    float bars = max(transom, 1.0 - smoothstep(.008,.008 + pixel.x,cell.x));
+    bars *= 1.0 - smoothstep(.024, .085, max(pixel.x, pixel.y));
+    float sky = smoothstep(.31, .75, fract(vFacade.y / storey));
+    vec3 glass = mix(vec3(.016,.039,.058), vec3(.13,.25,.32), sky * (.35 + .65 * occupancy));
+    vec3 sash = mix(vec3(.43,.39,.33), vec3(.93,.87,.73), seed);
+    diffuseColor.rgb = mix(diffuseColor.rgb, glass, windowMask);
+    diffuseColor.rgb = mix(diffuseColor.rgb, sash, clamp(trim + bars * pane, 0., 1.) * .84);
+    totalEmissiveRadiance += vec3(0.65, 0.35, 0.12) * (1. - bars) * nightMix * step(0.86, occupancy)
       * glassMask.x * glassMask.y * (1.0 - smoothstep(0.09, 0.17, max(pixel.x, pixel.y)));
   }
 }`;

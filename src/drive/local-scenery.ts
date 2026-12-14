@@ -1,5 +1,6 @@
 import * as T from "three";
 import type { Point, RoadMode } from "./data";
+import { batchRigid } from "./batches";
 import { box, rod } from "./geometry";
 import type { Places } from "./places";
 import type { RoadLighting } from "./road-lighting";
@@ -17,7 +18,30 @@ const blueGlass = new T.MeshStandardMaterial({ color: "#5b8f99", transparent: tr
 const greenGlass = new T.MeshStandardMaterial({ color: "#70a39b", transparent: true,
   opacity: 0.48, depthWrite: false, roughness: 0.33, side: T.DoubleSide });
 const darkGlass = matte("#29343c");
-const rail = matte("#999b96");
+const rail = matte("#bbbbba");
+
+// A repeating ballast bed with concrete sleepers. One texture follows the
+// surveyed centreline instead of adding a mesh per sleeper along the route.
+function trackBed(): T.MeshLambertMaterial {
+  const width = 128, height = 32;
+  const pixels = new Uint8Array(width * height * 4);
+  let seed = 126;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    seed = Math.imul(1664525, seed) + 1013904223 | 0;
+    const grit = (seed >>> 24) / 255;
+    const sleeper = x > 8 && x < 119 && y >= 9 && y <= 21;
+    const tint = Math.round(sleeper ? 143 + 20 * grit : 50 + 49 * grit);
+    pixels.set([tint + 3, tint, tint - 7, 255], (x + y * width) * 4);
+  }
+  const map = new T.DataTexture(pixels, width, height);
+  map.wrapT = T.RepeatWrapping;
+  map.generateMipmaps = true;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.magFilter = T.LinearFilter;
+  map.colorSpace = T.SRGBColorSpace;
+  map.needsUpdate = true;
+  return new T.MeshLambertMaterial({ map, side: T.DoubleSide });
+}
 const ballast = matte("#686a60");
 const grassBank = matte("#798762");
 const platformEdge = matte("#e8e4ca");
@@ -87,6 +111,7 @@ function waterTower(scene: T.Scene, [x, z]: Point): void {
       }
     }
   }
+  batchRigid(tower);
   scene.add(tower);
 }
 
@@ -137,11 +162,13 @@ const AMSTERDAM_HEIGHTS = [
 
 export class LocalScenery {
   private readonly heights: typeof UTRECHT_HEIGHTS;
+  private readonly bed?: T.MeshLambertMaterial;
 
   constructor(scene: T.Scene, private world: Simulation, places: Places,
     private roads: Record<RoadMode, Roads>, areaId: string, lighting: RoadLighting) {
     this.heights = areaId === "utrecht" ? UTRECHT_HEIGHTS : areaId === "amsterdam" ? AMSTERDAM_HEIGHTS : [];
     if (!world.hasTrain) return;
+    this.bed = trackBed();
     const station = new T.Group();
     scene.add(station);
     this.addTrack(station);
@@ -159,6 +186,7 @@ export class LocalScenery {
           }
           sign(platform, stop.name, x, 2.85, -39, 4.7, Math.PI / 2);
         }
+        batchRigid(platform);
         station.add(platform);
       }
       return;
@@ -182,6 +210,7 @@ export class LocalScenery {
     }
     box(waterfront, graphite, 1634.2, 1.25, 1551.5, 0.065, 2.5, 0.065);
     sign(waterfront, "Westerkade", 1634.2, 2.55, 1551.5, 2.55, 0.3);
+    batchRigid(waterfront);
     scene.add(waterfront);
     plaza(scene, places.plazas, lighting);
   }
@@ -242,6 +271,7 @@ export class LocalScenery {
   private addTrack(scene: T.Group): void {
     const end = this.world.lengths.at(-1)!;
     const railPositions: number[] = [];
+    const sleepers: number[] = [], uv: number[] = [];
     const deck: number[] = [];
     const banks: number[] = [];
     // Use the mapped curve to keep the rails and bridge deck under the
@@ -258,7 +288,11 @@ export class LocalScenery {
     };
     for (let at = -100; at < end + 105; at += 5) {
       const p = this.pose(at);
-      const q = this.pose(Math.min(at + 5, end + 105));
+      const next = Math.min(at + 5, end + 105);
+      const q = this.pose(next);
+      strip(p, q, 2.95, 0, .082, sleepers);
+      const u = at / .62, v = next / .62;
+      uv.push(0, u, 0, v, 1, u, 1, u, 0, v, 1, v);
       for (const lateral of [-0.74, 0.74]) strip(p, q, 0.11, lateral, 0.137, railPositions);
       const section = this.heights.find(({ at: stop, start, end }) => {
         const t = at - this.world.stopDistances[stop];
@@ -277,6 +311,11 @@ export class LocalScenery {
         }
       }
     }
+    const bed = new T.BufferGeometry();
+    bed.setAttribute("position", new T.Float32BufferAttribute(sleepers, 3));
+    bed.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    bed.computeVertexNormals();
+    scene.add(new T.Mesh(bed, this.bed));
     for (const [vertices, source] of [[railPositions, rail], [deck, ballast], [banks, grassBank]] as const) {
       const geometry = new T.BufferGeometry();
       geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
@@ -311,12 +350,23 @@ export class LocalScenery {
 
   private platform(station: T.Group, x: number, width: number, length: number): void {
     box(station, concrete, x, TRAIN_PLATE / 2, 0, width, TRAIN_PLATE, length);
+    for (let z = -length / 2 + 11; z < length / 2; z += 29) {
+      box(station, graphite, x, 2.88, z, .13, 4.12, .13);
+      box(station, white, x, 4.94, z, width * .54, .12, .36);
+      box(station, timber, x, 1.28, z + 2.5, .76, .12, 2.6);
+      box(station, timber, x, 1.53, z + 2.5, .1, .52, 2.6);
+      for (const side of [-1, 1]) box(station, graphite, x, 1.03, z + 2.5 + side, .54, .45, .15);
+    }
     for (const edge of [-1, 1]) box(station, platformEdge, x + edge * (width / 2 - 0.16),
       TRAIN_PLATE, 0, 0.26, 0.045, length - 0.3);
   }
 
   private parallelTrack(station: T.Group, offsets: number[], length: number): void {
+    // The branch platforms share the same sleeper pitch as the through line.
     for (const center of offsets) {
+      const strip = box(station, this.bed!, center, .062, 0, 2.95, .04, length);
+      const uv = strip.geometry.getAttribute("uv");
+      for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * length / .62);
       for (const side of [-0.74, 0.74]) box(station, rail, center + side, 0.13, 0, 0.11, 0.10, length);
     }
   }
@@ -346,6 +396,7 @@ export class LocalScenery {
       }
       box(station, graphite, x, 3.40, z, 2.66, 0.18, 2.51);
     }
+    batchRigid(station);
     scene.add(station);
   }
 
@@ -368,6 +419,7 @@ export class LocalScenery {
     sign(shelter, "Utrecht Lunetten", 0, 2.72, -2.72, 3.48);
     scene.add(shelter);
     sign(station, "Utrecht Lunetten", 4.45, 2.61, -32, 3.7, Math.PI / 2);
+    batchRigid(station);
     scene.add(station);
   }
 
@@ -401,6 +453,7 @@ export class LocalScenery {
     sign(station, "Houten", -3.8, 2.7, -40, 3.1, Math.PI / 2);
     sign(station, "Houten · Het Rond", 10.80, -1.57, 8, 4.4, Math.PI / 2);
     sign(station, "Fietstransferium", 10.80, -1.57, 19, 3.75, Math.PI / 2);
+    batchRigid(station);
     scene.add(station);
   }
 }

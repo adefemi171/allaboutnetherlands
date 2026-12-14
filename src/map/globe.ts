@@ -1,9 +1,9 @@
-// The Earth the model sits on: a dark sphere, land drawn as dots, a thin
-// glow of atmosphere, and the real line between day and night.
+// NASA day and night textures from the satellite view fade into the dotted
+// North Sea coastline on the approach to the Dutch national grid.
 
 import * as THREE from "three";
 import { smoothstep } from "./math";
-import { EARTH_RADIUS_KM, globePoint, latLonToWorld } from "./rd";
+import { EARTH_RADIUS_KM, globePoint, latLonToWorld, ORIGIN } from "./rd";
 import {
   FOG_GLSL,
   GLOBE_LAND_DAY,
@@ -38,11 +38,32 @@ void main() {
 
 const SPHERE_FRAGMENT = /* glsl */ `
 uniform vec3 uSea;
+uniform sampler2D uDay, uNight;
+uniform float uPhoto, uLights;
+uniform vec2 uOrigin;
+uniform vec3 uEye;
 varying vec3 vNormal;
 ${LIGHTING_GLSL}
 void main() {
   vec3 n = normalize(vNormal);
-  gl_FragColor = vec4(toDisplay(shade(toLinear(uSea), n, n, 1.0)), 1.0);
+  vec3 ocean = shade(toLinear(uSea), n, n, 1.0);
+  vec3 colour = ocean;
+  if (uPhoto > 0.) {
+    // Undo globePoint's rotation from latitude/longitude into the local
+    // east, up, south frame. Both source mosaics are equirectangular.
+    float lat = asin(clamp(n.y * sin(uOrigin.x) - n.z * cos(uOrigin.x), -1., 1.));
+    float lon = uOrigin.y + atan(n.x, n.y * cos(uOrigin.x) + n.z * sin(uOrigin.x));
+    vec2 uv = vec2(.5 + lon / 6.2831853, .5 + lat / 3.14159265);
+    vec3 surface = texture2D(uDay, uv).rgb;
+    vec3 lights = texture2D(uNight, uv).rgb;
+    float day = dayAmount(n);
+    vec3 lit = shade(surface * 1.45, n, n, 1.);
+    vec3 dark = .043 * surface + .28 * ocean + lights * 1.8 * uLights;
+    float rim = pow(1. - max(0., dot(n, normalize(uEye - n))), 3.);
+    vec3 air = vec3(.16,.42,.87) * rim * (.12 + day * .64);
+    colour = mix(ocean, mix(dark, lit, day) + air, uPhoto);
+  }
+  gl_FragColor = vec4(toDisplay(colour), 1.0);
 }
 `;
 
@@ -194,16 +215,40 @@ export async function buildGlobe(
   dots: Promise<ArrayBuffer | null>,
   shared: SharedUniforms,
   place: DotPlacer,
+  invalidate: () => void,
 ): Promise<Globe> {
   const group = new THREE.Group();
 
   const sphereGeometry = new THREE.SphereGeometry(SURFACE, 128, 96);
   const sphereMaterial = new THREE.ShaderMaterial({
-    uniforms: { ...shared, uSea: { value: vector(GLOBE_SEA) } },
+    uniforms: {
+      ...shared, uSea: { value: vector(GLOBE_SEA) },
+      uDay: { value: null }, uNight: { value: null }, uPhoto: { value: 0 }, uLights: { value: 0 },
+      uOrigin: { value: new THREE.Vector2(ORIGIN.lat, ORIGIN.lon).multiplyScalar(Math.PI / 180) },
+      uEye: { value: new THREE.Vector3() },
+    },
     vertexShader: SPHERE_VERTEX,
     fragmentShader: SPHERE_FRAGMENT,
   });
   const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+  const uniforms = sphereMaterial.uniforms;
+  let disposed = false;
+  let requested = false;
+  let loaded = false;
+  const loader = new THREE.TextureLoader();
+  function mosaic(file: string, ready: () => void) {
+    const texture = loader.load(`/data/${file}.jpg`, () => {
+      if (disposed) return;
+      ready();
+      invalidate();
+    });
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = THREE.RepeatWrapping;
+    return texture;
+  }
+  sphere.onBeforeRender = (_, __, camera) => {
+    uniforms.uEye.value.copy(camera.position).sub(CENTRE).divideScalar(SURFACE);
+  };
   sphere.position.copy(CENTRE);
   sphere.frustumCulled = false;
   group.add(sphere);
@@ -252,9 +297,15 @@ export async function buildGlobe(
       // From far away the coarse dots draw the continents. Closer in, the
       // fine dots take over and show the coasts around the North Sea.
       const far = smoothstep(1500, 3200, distance);
+      if (!requested && far > 0) {
+        requested = true;
+        uniforms.uDay.value = mosaic("earth-day-small", () => { loaded = true; });
+        uniforms.uNight.value = mosaic("earth-night", () => { uniforms.uLights.value = 1; });
+      }
+      uniforms.uPhoto.value = loaded ? far : 0;
       if (world) {
         world.material.uniforms.uOpacity.value = far;
-        world.visible = far > 0.01;
+        world.visible = !loaded && far > 0.01;
       }
       if (europe) {
         const near = 1 - far;
@@ -267,6 +318,9 @@ export async function buildGlobe(
       air.visible = airOpacity > 0.01;
     },
     dispose() {
+      disposed = true;
+      uniforms.uDay.value?.dispose();
+      uniforms.uNight.value?.dispose();
       sphereGeometry.dispose();
       sphereMaterial.dispose();
       airGeometry.dispose();

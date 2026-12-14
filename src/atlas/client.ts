@@ -1,3 +1,5 @@
+import { terrainTile } from "./terrain";
+import { feedback } from "../scripts/feedback";
 import { LENSES, PROVINCE_COLORS, TERRAIN, YIELDS, routePath, type City, type Lens, type World } from "./data";
 
 type Point = { x: number; y: number };
@@ -21,15 +23,15 @@ export async function startAtlas(root: HTMLElement): Promise<void> {
   try {
     const response = await fetch("/data/atlas.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    run(root, await response.json() as World);
-    status.hidden = true;
+    run(root, await response.json() as World, status);
   } catch {
     status.textContent = "The map could not load. Reload to try again.";
   }
 }
 
-function run(root: HTMLElement, world: World): void {
+function run(root: HTMLElement, world: World, status: HTMLElement): void {
   const query = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const pulse = feedback(root);
   const canvas = query<HTMLCanvasElement>("[data-atlas-map]");
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const { radius, cols, rows, terrain, owner, cities } = world;
@@ -159,7 +161,18 @@ function run(root: HTMLElement, world: World): void {
     const code = terrain[h];
     let [r, g, b] = TERRAIN[code].color;
     let light = 1 + jitter(h) * (code === "s" ? 0.04 : 0.08);
-    if (code === "s") light *= depth[h] <= 1 ? 1.5 : depth[h] <= 3 ? 1.22 : 1;
+    if (isLand(h)) {
+      // North-west hillshade from measured elevation, exaggerated for the lowlands.
+      const nw = neighbour(h, 4), se = neighbour(h, 1);
+      if (nw >= 0 && se >= 0 && isLand(nw) && isLand(se)) {
+        light *= 1 + .21 * Math.tanh((world.height[se] - world.height[nw]) / 125);
+      }
+    }
+    if (code === "s") {
+      const shallows = Math.max(0, 1 - (depth[h] - 1) / 5);
+      g += 65 * shallows;
+      b += 49 * shallows;
+    }
     else if (code === "a") {
       // Polders below sea level are a wetter green; higher sandy ground is drier.
       const metres = world.height[h] / 10;
@@ -195,16 +208,21 @@ function run(root: HTMLElement, world: World): void {
     for (let i = 1; i < 6; i++) target.lineTo(cx[h] + corners[i].x * grow, cy[h] + corners[i].y * grow);
     target.closePath();
   }
+  const paths = new WeakMap<number[], Path2D>();
   function strokeLines(target: CanvasRenderingContext2D, lines: number[], style: string, lineWidth: number, dash: number[] = []): void {
-    target.beginPath();
-    for (let i = 0; i < lines.length; i += 4) {
-      target.moveTo(lines[i], lines[i + 1]);
-      target.lineTo(lines[i + 2], lines[i + 3]);
+    let path = paths.get(lines);
+    if (!path) {
+      path = new Path2D();
+      for (let i = 0; i < lines.length; i += 4) {
+        path.moveTo(lines[i], lines[i + 1]);
+        path.lineTo(lines[i + 2], lines[i + 3]);
+      }
+      paths.set(lines, path);
     }
     target.strokeStyle = style;
     target.lineWidth = lineWidth;
     target.setLineDash(dash);
-    target.stroke();
+    target.stroke(path);
     target.setLineDash([]);
   }
   /** Draws hexes and borders in world units. `px` is the size of one screen pixel in kilometres. */
@@ -244,38 +262,9 @@ function run(root: HTMLElement, world: World): void {
   }
   function paintDetail(target: CanvasRenderingContext2D, h: number): void {
     const code = terrain[h];
-    const x = cx[h];
-    const y = cy[h];
-    const r = radius;
-    if (code === "f") {
-      target.fillStyle = "rgba(24,62,34,.85)";
-      for (const [dx, dy] of [[-0.36, 0.1], [0.3, -0.12], [0, 0.42]]) {
-        target.beginPath();
-        target.moveTo(x + dx * r, y + (dy - 0.42) * r);
-        target.lineTo(x + (dx + 0.24) * r, y + (dy + 0.1) * r);
-        target.lineTo(x + (dx - 0.24) * r, y + (dy + 0.1) * r);
-        target.fill();
-      }
-    } else if (code === "u" || code === "c") {
-      const blocks = code === "c" ? [[-0.42, -0.2, 0.3, 0.5], [-0.05, -0.42, 0.26, 0.72], [0.27, -0.1, 0.24, 0.4]]
-        : [[-0.3, -0.05, 0.26, 0.3], [0.08, -0.16, 0.26, 0.4]];
-      for (const [dx, dy, w, hh] of blocks) {
-        target.fillStyle = "rgba(60,30,22,.55)";
-        target.fillRect(x + dx * r, y + dy * r, w * r, hh * r);
-        target.fillStyle = "rgba(255,226,170,.5)";
-        target.fillRect(x + (dx + 0.05) * r, y + (dy + 0.06) * r, (w - 0.1) * r, 0.08 * r);
-      }
-    } else if (code === "s" || code === "w") {
-      target.beginPath();
-      for (const dy of [-0.18, 0.22]) {
-        target.moveTo(x - 0.4 * r, y + dy * r);
-        target.quadraticCurveTo(x - 0.2 * r, y + (dy - 0.16) * r, x, y + dy * r);
-        target.quadraticCurveTo(x + 0.2 * r, y + (dy + 0.16) * r, x + 0.4 * r, y + dy * r);
-      }
-      target.strokeStyle = "rgba(210,236,250,.16)";
-      target.lineWidth = r * 0.05;
-      target.stroke();
-    }
+    if (code === "x") return;
+    const sprite = terrainTile(code, Math.floor((jitter(h) + 0.5) * 3));
+    target.drawImage(sprite, cx[h] - radius, cy[h] - radius, 2 * radius, 2 * radius);
   }
   const backdrop = () => lens === "terrain" ? "#0f2233" : "#0c1822";
   /** Lets the edge of the data dissolve into the backdrop instead of ending in a straight line. */
@@ -393,10 +382,10 @@ function run(root: HTMLElement, world: World): void {
     const fontSize = phone ? 11 : 12;
     const tall = fontSize + 9;
     ctx.textBaseline = "middle";
-    const queue = selected ? [selected, ...sortedCities] : sortedCities;
+    const queue = selected ? [selected, ...sortedCities.filter((city) => city !== selected)] : sortedCities;
     for (const city of queue) {
       const active = city === selected;
-      if (!active && (rank.get(city)! >= limit || city === selected)) continue;
+      if (!active && rank.get(city)! >= limit) break;
       const at = project(cx[city.hex], cy[city.hex]);
       // Nothing is drawn behind the bars at the top.
       if (at.x < -60 || at.x > width + 60 || at.y < inset.top + tall + 12 || at.y > height - inset.bottom + 4) continue;
@@ -449,6 +438,7 @@ function run(root: HTMLElement, world: World): void {
       }
     }
     paintMinimapView();
+    if (!status.hidden && width > 1 && height > 1) status.hidden = true;
   }
   function render(): void {
     if (!pending) pending = requestAnimationFrame(draw);
@@ -606,6 +596,8 @@ function run(root: HTMLElement, world: World): void {
   }
   for (const button of lensButtons) {
     button.addEventListener("click", () => {
+      if (button.dataset.lens === lens) return;
+      pulse("tap");
       showLens(button.dataset.lens as Lens);
       updateUrl();
     });
@@ -629,12 +621,15 @@ function run(root: HTMLElement, world: World): void {
   });
   function pick(point: Point, touch: boolean): void {
     const banner = bannerAt(point);
-    if (banner) return showCity(banner);
+    if (banner) { if (touch) pulse("select"); return showCity(banner); }
     const marker = markerAt(point, touch ? 18 : 10);
-    if (marker) return showLandmark(marker);
+    if (marker) { if (touch) pulse("select"); return showLandmark(marker); }
     const worldPoint = unproject(point);
     const h = hexAt(worldPoint.x, worldPoint.y);
-    if (h >= 0 && owner[h] >= 0) showCity(cities[owner[h]]);
+    if (h >= 0 && owner[h] >= 0) {
+      if (touch) pulse("select");
+      showCity(cities[owner[h]]);
+    }
     else closePanel();
   }
   function describe(point: Point): string {

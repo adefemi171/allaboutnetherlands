@@ -37,7 +37,7 @@
   --mark: #ffe2c7;
   --route: var(--signal-ink); /* the line the guides hang on */
 
-  --radius: 4px;
+  --radius: 8px;
   --page: min(100% - 2 * clamp(1rem, 4vw, 3rem), 72rem);
   --measure: 40rem;
   --header: 4rem;
@@ -61,7 +61,7 @@
     --bg: var(--ink-900);
     --surface: var(--ink-800);
     --text: #e9e5db;
-    --muted: #93a3b2;
+    --muted: #a4b7c6;
     --line: #213649;
     --link: var(--water);
     --mark: #3f2611;
@@ -74,7 +74,7 @@
   --bg: var(--ink-900);
   --surface: var(--ink-800);
   --text: #e9e5db;
-  --muted: #93a3b2;
+  --muted: #a4b7c6;
   --line: #213649;
   --link: var(--water);
   --mark: #3f2611;
@@ -242,6 +242,11 @@ select {
     background-color 0.15s,
     border-color 0.15s;
 }
+@media (prefers-reduced-motion: no-preference) {
+  :where(.button, button:enabled, .site-header__menu, .site-menu__nav a):active {
+    scale: .975;
+  }
+}
 .button:hover {
   background: var(--signal-strong);
 }
@@ -317,8 +322,8 @@ select {
   min-width: 0;
   color: var(--text);
   font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
+  font-size: 1.1rem;
+  letter-spacing: -0.025em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -329,7 +334,7 @@ select {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: clamp(0.9rem, 2vw, 1.75rem);
+  gap: clamp(0.65rem, 1.65vw, 1.5rem);
   margin-left: auto;
 }
 .site-nav a {
@@ -339,13 +344,17 @@ select {
   font-size: 0.97rem;
   text-decoration: none;
   border-bottom: 2px solid transparent;
+  transition: color .14s, border-color .14s;
 }
 .site-nav a:hover {
   border-bottom-color: color-mix(in srgb, var(--text) 40%, transparent);
 }
 .site-nav a[aria-current="page"] {
   border-bottom-color: var(--signal);
+  font-weight: 800;
 }
+.theme-scene .site-nav a[aria-current="page"] { color: var(--signal-strong); }
+.site-header__inner { font-variant-numeric: tabular-nums; }
 
 .site-header__search {
   width: 15rem;
