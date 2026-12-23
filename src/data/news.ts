@@ -15,7 +15,7 @@ export const monthURL = (key: string) => `/whats-new/${key}/`;
 export const briefURL = (note: typeof briefs[number]) => monthURL(note.month) + "#" + note.id;
 
 const summaries: Record<string, string> = {
-  "2026-12": "Check the new salary thresholds before changing jobs, review your rent and plan around year-end insurance and consulate deadlines.",
+  "2026-12": "Plan a winter day trip in any province, check salary and rent changes, and keep track of year-end insurance and consulate deadlines.",
   "2026-11": "NS postponed a fare increase. Families preparing for 2027 also need to check the new asset limits for benefits.",
 };
 
@@ -36,7 +36,7 @@ export const deadlines = briefs
 
 export const previews = [
   ...briefs.filter(b => b.month === current).slice(0, 2).map(b =>
-    ({ title: b.title, tag: b.topic, url: briefURL(b) })),
+    ({ title: b.title, tag: b.topic, url: b.guide && b.guideLabel ? `/guides/${b.guide}/` : briefURL(b) })),
   ...notices.slice(0, 3).map(n =>
     ({ title: n.title, tag: n.source, url: monthURL(n.date.slice(0,7)) + "#official" })),
 ].slice(0, 3);

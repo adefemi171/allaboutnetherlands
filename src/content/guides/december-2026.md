@@ -1,6 +1,6 @@
 ---
 title: "December 2026 in the Netherlands"
-summary: "December deadlines, the new NS timetable, Christmas and New Year dates, and winter events in Amsterdam, The Hague and Utrecht."
+summary: "December deadlines, the new NS timetable, Christmas and New Year dates, and winter day trips in every province."
 stage: settle
 order: 11
 supplemental: true
@@ -45,9 +45,9 @@ sources:
 - **By 31 December**, choose a new basic health insurance policy if you want the new insurer to cancel the old one. If you cancel the old policy yourself by then, arrange replacement cover before 1 February 2027. It will cover you from 1 January. [Health insurance guide](/guides/health-insurance/)
 - **Starting work in January?** From 1 January 2027 the statutory minimum rises to €15.29 gross per hour for workers aged 21 and over. The government lists separate rates for younger workers. [2027 minimum wage rates](https://www.rijksoverheid.nl/themas/werk/minimumloon/bedragen-minimumloon/bedragen-minimumloon-2027)
 
-## Trains change on 13 December
+## New train timetable from 13 December
 
-NS starts its 2027 timetable on Sunday 13 December. Utrecht Centraal and Houten Castellum get six Sprinters an hour at peak times Monday through Thursday. The ten-minute Intercity service between Amsterdam Centraal and Eindhoven via Utrecht extends to Fridays. NS is also introducing route numbers in its app and at stations. Check your actual trip before leaving, especially during the holidays. [NS timetable changes](https://www.ns.nl/reizen/dienstregeling) · [NS Journey Planner](https://www.ns.nl/en/journeyplanner/)
+NS introduced its 2027 timetable on Sunday 13 December. Utrecht Centraal and Houten Castellum get six Sprinters an hour at peak times Monday through Thursday. The ten-minute Intercity service between Amsterdam Centraal and Eindhoven via Utrecht extends to Fridays. NS is also introducing route numbers in its app and at stations. Check your actual trip before leaving, especially during the holidays. [NS timetable changes](https://www.ns.nl/reizen/dienstregeling) · [NS Journey Planner](https://www.ns.nl/en/journeyplanner/)
 
 ## Christmas and New Year
 
@@ -57,6 +57,8 @@ NS starts its 2027 timetable on Sunday 13 December. Utrecht Centraal and Houten 
 
 ## Things to do
 
+[Find a December day trip in each of the 12 provinces](/guides/december-day-trips-2026/), including Christmas opening hours, free outings and family prices. Check the [NS holiday timetable](https://www.ns.nl/en/travel/messages/changed-timetable-for-the-christmas-holidays-and-new-year) before heading out on 31 December.
+
 - **Amsterdam Light Festival** runs through 17 January 2027, with canal-side installations you can see on foot or by boat. The lights go off at 21:00 on 31 December. [Festival dates and hours](https://amsterdamlightfestival.com/en/dates-hours)
-- **Royal Christmas Fair, The Hague** runs from 3 to 23 December on Lange Voorhout. [Visitor information](https://royalchristmasfair.nl/en/visitors-information/)
+- **Valkenburg’s underground market** opens again from [26 to 30 December](/guides/december-day-trips-2026/#valkenburg). The [Royal Christmas Fair in The Hague](https://royalchristmasfair.nl/en/visitors-information/) ended on 23 December.
 - **Winter Station, Utrecht** runs at the Railway Museum from 19 December through 3 January, with ice skating and music on selected days. [Railway Museum programme](https://www.spoorwegmuseum.nl/ontdek/nu-in-het-museum/winter-station/)

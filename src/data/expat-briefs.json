@@ -1,6 +1,34 @@
 [
   {
     "month": "2026-12",
+    "id": "winter-trips",
+    "topic": "Things to do",
+    "title": "December day trips across all 12 provinces",
+    "body": "Skate between historic trains in Utrecht on Christmas Day, see the lights in Amsterdam for free or visit Valkenburg’s underground market from 26 to 30 December.",
+    "action": "Check your return trip before booking. On 31 December most NS services end by 20:00.",
+    "guide": "december-day-trips-2026",
+    "guideLabel": "Explore all 12 provinces",
+    "sources": [
+      [
+        "Winter Station",
+        "https://www.spoorwegmuseum.nl/bezoek/veelgestelde-vragen/veelgestelde-vragen-winter-station/"
+      ],
+      [
+        "Amsterdam Light Festival",
+        "https://amsterdamlightfestival.com/en/faq-walk"
+      ],
+      [
+        "Valkenburg",
+        "https://www.kerststadvalkenburg.nl/te-doen/kerstmarkt-gemeentegrot/"
+      ],
+      [
+        "NS holiday timetable",
+        "https://www.ns.nl/en/travel/messages/changed-timetable-for-the-christmas-holidays-and-new-year"
+      ]
+    ]
+  },
+  {
+    "month": "2026-12",
     "id": "ind-salary",
     "topic": "Immigration",
     "title": "Changing jobs in January? Check the new IND salary threshold",
