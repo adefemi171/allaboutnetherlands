@@ -1,0 +1,211 @@
+---
+import Base from "../layouts/Base.astro";
+import Canal from "./Canal.astro";
+import { checked, sources, current, months, monthURL, day, monthName, edition, deadlines, briefURL, notices } from "../data/news";
+
+interface Props { month?: string }
+const { month } = Astro.props;
+const key = month ?? months[0]!;
+const { stories, links, summary, lead } = edition(key);
+const list = month ? links : notices.slice(0, 18);
+const title = month ? monthName(key) + " roundup" : "What’s new for expats";
+const description = month ? summary : "Dutch news for international residents. Check permit changes, housing, work, tax, health insurance and travel dates, with links to official sources.";
+const filters = [...new Set([...stories, ...list].map(n => n.topic))];
+const featured = month && key < current;
+const index = months.indexOf(key);
+const older = months[index + 1];
+const newer = months[index - 1];
+---
+<Base title={title} description={description}>
+  <main id="main" class="wrap news">
+    <nav class="crumbs" aria-label="News">
+      <a href="/whats-new/" aria-current={month ? undefined : "page"}>What’s new</a>
+      <a href="/whats-new/archive/">Monthly archive</a>
+      {month && <span aria-current="page">{monthName(month)}</span>}
+    </nav>
+    <header class="mast">
+      <div>
+        <p class="mono">{month ? "Monthly roundup" : "The Netherlands"} · {featured ? "Archive" : "Edition of " + day(checked)}</p>
+        <h1>{month ? monthName(month) : <>What’s new <span>for expats</span></>}</h1>
+        <p class="intro">{month ? summary : "What’s changing in the Netherlands, who it affects and what you can do next."}</p>
+        <div class="actions">
+          <a class="button" href={month ? "/whats-new/" : monthURL(key)}>
+            {month ? "Latest updates" : monthName(key) + " roundup"} <span aria-hidden="true">→</span>
+          </a>
+          {!month && deadlines.length > 0 && <a class="jump mobile-dates" href="#dates-title">Dates ↓</a>}
+          <a class="jump" href="#official">Official notices ↓</a>
+        </div>
+      </div>
+      <div class="art"><Canal /></div>
+    </header>
+
+    {featured && <p class="past">This roundup covers {monthName(key)}. Check the linked authorities for current rules and deadlines.</p>}
+    <div class="filters" data-filters hidden role="group" aria-label="Filter by topic">
+      {["All topics", ...filters].map((topic,i) => <button type="button" data-choice={i ? topic : ""} aria-pressed={i === 0 ? "true" : "false"}>{topic}</button>)}
+    </div>
+    <div class="layout">
+      <div class="column">
+        {stories.length > 0 && (
+          <section aria-labelledby="insight" data-section>
+            <h2 id="insight">{month ? "The month in brief" : "What it means for you"}</h2>
+            {stories.map(note => (
+              <article id={note.id} data-topic={note.topic}>
+                <p class="mono">{note.topic}</p>
+                <h3><a href={briefURL(note)}>{note.title}</a></h3>
+                <p>{note.body}</p>
+                <p class="action">{note.action}</p>
+                <div class="refs">
+                  {note.sources.map(([label, url]) => <a href={url}>{label} ↗</a>)}
+                  {note.guide && <a class="guide" href={`/guides/${note.guide}/`}>Related guide →</a>}
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+        {!stories.length && (
+          <section aria-labelledby="digest" data-section>
+            <h2 id="digest">{monthName(key)} by topic</h2>
+            {lead.map(item => (
+              <article data-topic={item.topic}>
+                <p class="mono">{item.topic} · {day(item.date)}</p>
+                <h3><a href={item.url}>{item.title} ↗</a></h3>
+                <p>{item.source}</p>
+              </article>
+            ))}
+          </section>
+        )}
+        <section id="official" aria-labelledby="notice-title" data-section>
+          <h2 id="notice-title">Official notices</h2>
+          <p>Headlines link directly to the publisher. Dates refer to the notice, not necessarily when a change takes effect.</p>
+          <ul class="notices">
+            {list.map(item => {
+              const dutch = ["NS","Belastingdienst"].includes(item.source);
+              return <li data-topic={item.topic}>
+                <div class="meta"><time datetime={item.date}>{day(item.date)}</time> · {item.source}{dutch && " · Dutch"}</div>
+                <a lang={dutch ? "nl" : "en"} href={item.url}>{item.title} ↗</a>
+              </li>;
+            })}
+          </ul>
+          {!month && <a class="jump" href="/whats-new/archive/">See all months →</a>}
+        </section>
+      </div>
+
+      <aside>
+        {!month && deadlines.length > 0 && (
+          <section class="dates" aria-labelledby="dates-title">
+            <h2 id="dates-title">Dates to know</h2>
+            <ul>
+              {deadlines.map(note => <li><a href={briefURL(note)}>
+                <time datetime={note.date} class="mono">{day(note.date!)}</time>
+                {note.when} <span aria-hidden="true">→</span>
+              </a></li>)}
+            </ul>
+          </section>
+        )}
+        <section class="side" aria-labelledby="other-title">
+          <h2 id="other-title">Monthly roundups</h2>
+          <ul>{months.slice(0,4).map(m => <li><a href={monthURL(m)} aria-current={month === m ? "page" : undefined}>{monthName(m)} →</a></li>)}</ul>
+          <a href="/whats-new/archive/">Full archive →</a>
+        </section>
+        <section class="side" aria-labelledby="start-title">
+          <h2 id="start-title">Moving here?</h2>
+          <a href="/guides/moving-from-nigeria-or-west-africa/">From Nigeria or West Africa →</a>
+          <a href="/guides/residence-permits/">Residence permits →</a>
+          <a href="/guides/">All relocation guides →</a>
+        </section>
+        <section class="side" aria-labelledby="method-title">
+          <h2 id="method-title">How we update</h2>
+          <p>We check official headlines daily and review changes for expats each week. We add links to the roundup throughout the month.</p>
+          <p>Latest collection on {day(checked)} from {new Intl.ListFormat("en-GB").format(sources)}. Times follow the Dutch calendar.</p>
+          <p>For a decision about your own situation, check the current rules with the authority.</p>
+        </section>
+      </aside>
+    </div>
+    {month && <nav class="months" aria-label="Other months">
+      {older && <a href={monthURL(older)}>← {monthName(older)}</a>}
+      {newer && <a href={monthURL(newer)}>{monthName(newer)} →</a>}
+    </nav>}
+  </main>
+</Base>
+
+<script>
+  const filters = document.querySelector<HTMLElement>("[data-filters]");
+  if (filters) {
+    filters.hidden = false;
+    const buttons = filters.querySelectorAll<HTMLButtonElement>("[data-choice]");
+    function filter(topic: string) {
+      buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.choice === topic)));
+      document.querySelectorAll<HTMLElement>("[data-section]").forEach(section => {
+        section.querySelectorAll<HTMLElement>("[data-topic]").forEach(row => {
+          row.hidden = !!topic && row.dataset.topic !== topic;
+        });
+        section.hidden = !section.querySelector("[data-topic]:not([hidden])");
+      });
+    }
+    buttons.forEach(b => b.addEventListener("click", () => filter(b.dataset.choice ?? "")));
+    // A deep link must remain reachable even after a topic has been filtered.
+    document.querySelector(".jump[href='#official']")?.addEventListener("click", () => filter(""));
+    window.addEventListener("hashchange", () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.closest("[hidden]")) { filter(""); target.scrollIntoView(); }
+    });
+  }
+</script>
+
+<style>
+  .news { padding-block: 1.45rem 2rem; }
+  .news [hidden] { display:none; }
+  .crumbs, .actions, .refs, .months { display:flex; flex-wrap:wrap; gap:.65rem 1.35rem; align-items:center; }
+  .crumbs { font-weight:650; font-size:.94rem; padding-bottom:1rem; border-bottom:1px solid var(--line); }
+  [aria-current] { color:var(--text); text-decoration:none; }
+  .mast { display:grid; grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr); align-items:center; gap:2rem; padding-block:2rem; }
+  .mast .mono, article .mono { color:var(--route); font-weight:650; }
+  h1 { font-size:clamp(2.6rem,5.1vw,4.7rem); line-height:1.04; letter-spacing:-.045em; font-weight:900; margin:.6rem 0 .9rem; }
+  h1 span { color:var(--route); }
+  .intro { font-size:1.18rem; max-width:35rem; color:var(--muted); line-height:1.5; }
+  .actions { margin-top:1.2rem; }
+  .actions a, .jump, .months a { font-weight:700; }
+  .art { max-width:21rem; }
+  .past { border-left:3px solid var(--signal); margin:0 0 1.5rem; padding:.7rem 1rem; background:var(--surface); }
+  .filters { border-block:1px solid var(--line); display:flex; align-items:center; flex-wrap:wrap; gap:.25rem; padding:.7rem 0; }
+  .filters button { font:inherit; font-size:.93rem; font-weight:660; min-height:44px; padding:.5rem .76rem; border:none; background:none; color:var(--text); cursor:pointer; border-radius:var(--radius); }
+  .filters button:hover { background:var(--surface); }
+  .filters button[aria-pressed=true] { color:var(--signal-ink); background:var(--signal); }
+  .layout { display:grid; gap:clamp(2.5rem,7vw,6rem); grid-template-columns:minmax(0, 2fr) minmax(17rem, 1fr); padding-top:2rem; }
+  h2, h3 { line-height:1.16; letter-spacing:-.022em; font-weight:800; }
+  h2 { font-size:1.8rem; }
+  article { padding-block:1.5rem; border-bottom:1px solid var(--line); }
+  article h3 { font-size:clamp(1.38rem,2.4vw,1.8rem); margin:.5rem 0 .9rem; }
+  h3 a,.notices a,.dates a { color:inherit; text-decoration:none; }
+  h3 a:hover,.notices a:hover,.dates a:hover { text-decoration:underline; }
+  article p { line-height:1.58; }
+  .action { margin-top:.85rem; padding-left:.9rem; border-left:3px solid var(--signal); font-weight:600; }
+  .refs { margin-top:1rem; gap:.65rem 1rem; font-size:.94rem; font-weight:600; }
+  ul { list-style:none; margin:0; padding:0; }
+  .dates { color:#f6f2e8; background:#132c3b; border-radius:14px; padding:1.35rem 1.4rem .3rem; }
+  aside h2 { font-size:1.4rem; margin-bottom:.75rem; }
+  .dates li { border-top:1px solid #ffffff36; }
+  .dates a { display:block; font-size:1.02rem; line-height:1.35; padding:1rem 0; font-weight:650; }
+  .dates time { display:block; color:var(--signal-strong); margin-bottom:.35rem; font-weight:650; }
+  .side { margin-top:2rem; padding-top:1.3rem; border-top:1px solid var(--line); }
+  .side a { display:block; padding:.45rem 0; font-weight:620; }
+  .side p, #official p { font-size:.96rem; margin-top:.7rem; color:var(--muted); }
+  #official { padding-top:2rem; }
+  .notices { margin:1.2rem 0; }
+  .notices li { border-top:1px solid var(--line); padding-block:1rem; }
+  .notices a { display:block; margin-top:.25rem; font-size:1.12rem; font-weight:720; }
+  .meta { font-size:.92rem; color:var(--muted); }
+  .months { justify-content:space-between; margin-top:2rem; }
+  .mobile-dates { display:none; }
+  @media(max-width:780px) {
+    .mast,.layout { grid-template-columns:minmax(0,1fr); gap:.5rem; padding-block:1.5rem; }
+    .art { display:none; }
+    .intro { font-size:1.05rem; }
+    .filters { flex-wrap:nowrap; overflow-x:auto; }
+    .filters button { flex-shrink:0; }
+    .mobile-dates { display:inline; }
+    .actions { gap:.7rem 1rem; }
+    .actions a { font-size:.94rem; }
+    .dates { margin-top:1.5rem; }
+  }
+</style>

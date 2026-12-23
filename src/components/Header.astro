@@ -95,13 +95,13 @@ const current = (href: string) =>
         !open &&
         document.activeElement?.tagName !== "INPUT" &&
         document.activeElement?.tagName !== "TEXTAREA" &&
-        window.matchMedia("(max-width: 960px)").matches
+        window.matchMedia("(max-width: 1120px)").matches
       ) {
         event.preventDefault();
         setOpen(true);
       }
     });
-    window.matchMedia("(min-width: 961px)").addEventListener("change", (event) => {
+    window.matchMedia("(min-width: 1121px)").addEventListener("change", (event) => {
       if (event.matches && open) setOpen(false);
     });
   }

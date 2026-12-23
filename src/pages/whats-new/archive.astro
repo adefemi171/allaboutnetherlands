@@ -1,0 +1,35 @@
+---
+import Base from "../../layouts/Base.astro";
+import { months, edition, monthURL, monthName, current } from "../../data/news";
+const years = [...new Set(months.map(m => m.slice(0, 4)))];
+---
+<Base title="Monthly news archive" description="Monthly roundups of Dutch news, deadlines and official announcements for expats.">
+  <main id="main" class="wrap archive">
+    <a href="/whats-new/">← What’s new for expats</a>
+    <h1>Monthly archive</h1>
+    <p>Each roundup collects updates from that month. Check the latest official rules before acting on older information.</p>
+    {years.map(year => <section>
+      <h2>{year}</h2>
+      <ul>{months.filter(m => m.startsWith(year)).map(key => {
+        const {links, summary} = edition(key);
+        return <li><a href={monthURL(key)}>
+          <div class="mono">{key === current && "In progress · "}{links.length} official notices</div>
+          <h3>{monthName(key)} <span aria-hidden="true">→</span></h3>
+          <p>{summary}</p>
+        </a></li>;
+      })}</ul>
+    </section>)}
+  </main>
+</Base>
+<style>
+  .archive { max-width:54rem; padding-block:2.5rem; }
+  h1 { font-size:clamp(2.4rem,5.5vw,4rem); line-height:1; margin:1.8rem 0 .8rem; letter-spacing:-.04em; font-weight:850; }
+  p { color:var(--muted); max-width:43rem; }
+  section { display:grid; grid-template-columns:1fr 4fr; gap:1rem; margin-top:2.2rem; border-top:2px solid var(--signal); }
+  h2 { font-weight:800; font-size:2rem; padding-top:1.2rem; }
+  ul { margin:0; padding:0; list-style:none; }
+  li a { display:block; padding-block:1.5rem; border-bottom:1px solid var(--line); text-decoration:none; }
+  h3 { font-size:1.55rem; margin:.35rem 0; }
+  li a:hover h3 { text-decoration:underline; }
+  @media(max-width:620px) { section { display:block; } }
+</style>

@@ -1,7 +1,7 @@
 // Behaviour for every search box on the page (see components/Search.astro).
 
 interface Entry {
-  type: "guide" | "place" | "province" | "address";
+  type: "guide" | "news" | "place" | "province" | "address";
   title: string;
   /** Other names to match, such as the English name of a city. */
   also: string;

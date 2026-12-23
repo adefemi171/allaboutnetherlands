@@ -5,6 +5,7 @@ import Stage from "../components/Stage.astro";
 import Footer from "../components/Footer.astro";
 import Base from "../layouts/Base.astro";
 import meta from "../data/grid-meta.json";
+import { previews } from "../data/news";
 
 const stats = meta.stats;
 const number = new Intl.NumberFormat("en-GB");
@@ -37,9 +38,7 @@ const scenes = [
     <section class="scene scene--hero" id="globe" data-scene="globe">
       <div class="scene__pin">
         <div class="scene__text">
-          <p class="mono">
-            52.16°N 5.39°E
-          </p>
+          <a class="news-link" href="/whats-new/">What’s new for expats <span aria-hidden="true">→</span></a>
           <h1>The Netherlands <span>survival guide</span></h1>
           <p class="scene__lede">
             Moving to the Netherlands? Find a home, register at the town hall
@@ -138,6 +137,15 @@ const scenes = [
     </p>
 
     <div class="after" data-after>
+      <section class="wrap headlines" aria-labelledby="latest-news">
+        <div>
+          <h2 id="latest-news"><a href="/whats-new/">What’s new for expats →</a></h2>
+          <a href="/whats-new/archive/">Monthly archive</a>
+        </div>
+        <ul>{previews.map(item => (
+          <li><a href={item.url}><span class="mono">{item.tag}</span>{item.title}</a></li>
+        ))}</ul>
+      </section>
       <section class="wrap steps" aria-labelledby="steps-title">
         <div class="steps__intro">
           <p class="mono">The guides</p>
@@ -238,6 +246,19 @@ const scenes = [
   .scene--long {
     height: 320lvh;
   }
+  .news-link {
+    display:inline-flex; align-items:center; gap:.7rem; min-height:44px;
+    color:var(--signal-strong); font-weight:750; text-decoration:none;
+  }
+  .news-link::before { content:""; width:.55rem; height:.55rem; background:var(--signal); border-radius:50%; }
+  .news-link:hover, .headlines a:hover { text-decoration:underline; }
+  .headlines { padding-block:clamp(2rem,4vw,4rem); border-bottom:1px solid var(--line); }
+  .headlines > div { display:flex; flex-wrap:wrap; gap:.75rem; align-items:baseline; justify-content:space-between; }
+  .headlines h2 a, .headlines li a { text-decoration:none; color:inherit; }
+  .headlines ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.55rem; list-style:none; margin:1.25rem 0 0; padding:0; }
+  .headlines li a { display:block; font-size:1.16rem; font-weight:700; padding-top:1rem; border-top:1px solid var(--line); }
+  .headlines .mono { display:block; color:var(--signal-strong); margin-bottom:.45rem; }
+  @media(max-width:720px) { .headlines ul { grid-template-columns:1fr; gap:1rem; } }
   .scene__pin {
     position: sticky;
     top: 0;

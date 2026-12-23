@@ -3,19 +3,63 @@ on:
   push:
     branches: [main]
     paths-ignore: ['README.md', '.github/**']
+  # Headlines are collected without the deploy key. Only the Netherlands
+  # release job has access to that key. Times below are UTC.
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
+    inputs:
+      refresh_news:
+        type: boolean
+        description: Check official sources and publish only if the edition changes
+        default: false
+
+concurrency:
+  group: netherlands-main
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.refresh_news == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    outputs:
+      release: ${{ steps.collect.outputs.release }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+      - name: Check official sources and archive dated notices
+        id: collect
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B scripts/test_news.py
+          python3 -B scripts/news.py
+          python3 -B scripts/test_news.py
+          if git diff --quiet -- src/data/official-news.json; then
+            echo "No change to the published edition."
+            exit 0
+          fi
+          git add -- src/data/official-news.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh official Dutch news and monthly roundups"
+          git push origin HEAD:main
+          echo "release=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   deploy:
-    if: github.ref == 'refs/heads/main'
+    needs: refresh
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      (needs.refresh.result == 'skipped' || (needs.refresh.result == 'success' && needs.refresh.outputs.release != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
+          ref: ${{ needs.refresh.outputs.release || github.sha }}
           persist-credentials: false
       - name: Deploy this site
         env:
@@ -30,7 +74,7 @@ jobs:
           umask 077
           printf '%s\n' "$DEPLOY_KEY" >"$credentials/key"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" >"$credentials/known_hosts"
-          git archive --format=tar.gz "$GITHUB_SHA" |
+          git archive --format=tar.gz HEAD |
             ssh -T -i "$credentials/key" -o IdentitiesOnly=yes -o BatchMode=yes \
               -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$credentials/known_hosts" \
               -o ConnectTimeout=15 -o ServerAliveInterval=15 "$DEPLOY_TARGET" \

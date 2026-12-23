@@ -1,0 +1,8 @@
+---
+import NewsEdition from "../../components/NewsEdition.astro";
+import { months } from "../../data/news";
+export function getStaticPaths() {
+  return months.map(month => ({ params: { month } }));
+}
+---
+<NewsEdition month={Astro.params.month} />

@@ -338,6 +338,7 @@ select {
   margin-left: auto;
 }
 .site-nav a {
+  white-space: nowrap;
   padding: 0.55rem 0.15rem;
   color: var(--text);
   font-weight: 600;
@@ -493,7 +494,7 @@ body.has-menu {
 }
 
 /* Compact header: hamburger + drawer. Match Zimbabwe's mobile nav. */
-@media (max-width: 960px) {
+@media (max-width: 1120px) {
   .site-header__inner {
     gap: 0.75rem;
     width: min(100% - 1.5rem, 96rem);
