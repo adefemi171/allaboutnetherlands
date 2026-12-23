@@ -1,6 +1,7 @@
 // The map page: wires the panels and readouts to the engine.
 
 import { findPlace, type Place } from "../data/places";
+import { frameRegion, mapBounds } from "../map/framing";
 import { bootStage } from "../map/boot";
 import {
   dayOfYear,
@@ -42,10 +43,10 @@ function setText(selector: string, text: string): void {
 
 function describe(picked: Picked | null): string {
   if (!picked) {
-    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const touch = window.matchMedia("(pointer: coarse), (max-width: 720px)").matches;
     return touch
-      ? "Tap a square to read it, or a dot to see what it is. Drag, pinch and twist to move. Pinch in for streets."
-      : "Point at a square to read it. Drag to move, scroll to zoom, right-drag to turn. Zoom in for streets and people.";
+      ? "Tap for details · Drag to move · Pinch to zoom"
+      : "Drag to move · Scroll to zoom · Right-drag to turn";
   }
   const { cell } = picked;
   const where =
@@ -56,7 +57,7 @@ function describe(picked: Picked | null): string {
   if (cell.kind === "land" && cell.elevation !== null) {
     const people = cell.people
       ? `<b>${number.format(cell.people)}</b> residents in this square`
-      : "nobody lives in this square";
+      : "no recorded residents";
     what = `<b>${cell.province}</b> · NAP <b>${metres(cell.elevation)}</b> · ${people}`;
   } else if (cell.kind === "water") {
     what = `<b>${cell.province}</b> · open water`;
@@ -100,11 +101,11 @@ function showPlace(engine: MapEngine, place: Place, fly: boolean): void {
   const nearby = Math.round(engine.grid.peopleWithin(x, z, 5) / 1000) * 1000;
   setText(
     "[data-place-people]",
-    nearby ? `about ${number.format(nearby)} people` : "nobody",
+    nearby ? `about ${number.format(nearby)} people` : "Under 500 recorded",
   );
   setText(
     "[data-place-level]",
-    info?.elevation != null ? `NAP ${metres(info.elevation)}` : "open water",
+    info?.elevation != null ? `NAP ${metres(info.elevation)}` : place.kind === "water" ? "Open water" : "No land reading",
   );
   const links = $("[data-place-links]");
   if (links) links.hidden = place.kind !== "city";
@@ -132,6 +133,9 @@ function showPlace(engine: MapEngine, place: Place, fly: boolean): void {
   refreshOverhead();
 
   const url = new URL(window.location.href);
+  url.searchParams.delete("at");
+  url.searchParams.delete("name");
+  url.searchParams.delete("province");
   url.searchParams.set("place", place.id);
   history.replaceState(null, "", url);
 }
@@ -280,6 +284,11 @@ function showSpot(engine: MapEngine, x: number, z: number, title: string): boole
   if (engine.grid.cellAt(x, z) < 0) return false;
   hidePlace();
   const [lat, lon] = worldToLatLon(x, z);
+  const url = new URL(location.href);
+  url.searchParams.delete("province");
+  url.searchParams.set("at", `${lat.toFixed(5)},${lon.toFixed(5)}`);
+  url.searchParams.set("name", title);
+  history.replaceState(null, "", url);
   placeFocus = { lat, lon, label: title };
   refreshOverhead();
   engine.setMarker({ x, z, text: title });
@@ -453,16 +462,13 @@ async function main(): Promise<void> {
   const stage = $("[data-stage]");
   if (!stage) return;
 
-  const narrow = window.matchMedia("(max-width: 720px)").matches;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // On a phone the panel starts closed so the map is what you see first.
   const controls = $<HTMLDetailsElement>("[data-controls]");
-  if (controls && narrow) controls.open = false;
 
   const start: Pose = {
     x: -12,
     z: -6,
-    dist: narrow ? 1150 : 640,
+    dist: 700,
     az: 0,
     tilt: 30,
     shiftX: 0,
@@ -483,9 +489,70 @@ async function main(): Promise<void> {
   });
   write(null);
 
+  const regions = mapBounds(engine.grid);
+  const province = $<HTMLSelectElement>("[data-province]")!;
+  const search = $<HTMLInputElement>("#map-search");
+  const buttons = $("[data-nudge=reset]")!;
+  const overview = () => {
+    const { clientWidth: w, clientHeight: h } = stage;
+    const mobile = w <= 720;
+    const wide = (w >= 1100 || h <= 500) && h < w * .78;
+    const header = $("[data-site-header]")!.getBoundingClientRect().bottom;
+    const top = wide ? header : province.getBoundingClientRect().bottom;
+    const bottom = mobile ? h - buttons.getBoundingClientRect().top + (h <= 500 ? 0 : 44)
+      : h <= 540 ? 64 : 56;
+    const edge = mobile || h <= 540 || wide ? 0 : 60;
+    return frameRegion(regions.get(province.value)!, w, h, {
+      top: top + 12, bottom: bottom + 12, left: 16, right: edge + 16,
+    });
+  };
+  let framed: Pose | undefined;
+  const fit = (code: string, initial = false) => {
+    province.value = code;
+    framed = overview();
+    engine.setGoal(framed, 5, initial);
+  };
+  const chooseRegion = (code: string) => {
+    if (!regions.has(code)) return;
+    if (controls) controls.open = false;
+    $("[data-overhead-close]")?.click();
+    hidePlace();
+    if (search) search.value = "";
+    pinned = null;
+    write(null);
+    engine.setMarker(null);
+    const url = new URL(location.href);
+    url.searchParams.delete("at");
+    url.searchParams.delete("name");
+    if (code) url.searchParams.set("province", code);
+    else url.searchParams.delete("province");
+    history.replaceState(null, "", url);
+    fit(code);
+  };
+  province.addEventListener("change", () => chooseRegion(province.value));
+  // Preserve a visitor's manual pan or zoom when the viewport changes.
+  new ResizeObserver(() => {
+    const goal = engine.getGoal();
+    if (framed && (Object.keys(framed) as (keyof Pose)[]).every(k => goal[k] === framed![k])) {
+      fit(province.value, true);
+    }
+  }).observe(stage);
+  const region = new URLSearchParams(location.search).get("province") ?? "";
+  fit(regions.has(region) ? region : "", true);
+
+  window.addEventListener("aan:province", (event) => {
+    const code = (event as CustomEvent<string>).detail;
+    if (!regions.has(code)) return;
+    event.preventDefault();
+    chooseRegion(code);
+  });
   const select = (id: string, fly = true) => {
     const place = findPlace(id);
-    if (place) showPlace(engine, place, fly);
+    if (place) {
+      province.value = "";
+      if (controls) controls.open = false;
+      showPlace(engine, place, fly);
+    }
     return !!place;
   };
   engine.on("select", (id) => select(id));
@@ -497,6 +564,11 @@ async function main(): Promise<void> {
   bindLight(engine);
   bindWater(engine, reducedMotion);
   bindStreets(engine);
+  window.addEventListener("aan:address", event => {
+    if (!event.defaultPrevented) return;
+    province.value = "";
+    if (controls) controls.open = false;
+  });
   bindShown(engine);
   bindGround(engine);
   refreshOverhead = bindOverhead(engine, () => {
@@ -512,6 +584,7 @@ async function main(): Promise<void> {
 
   // The streets button has its own handler in bindStreets().
   const nudges: Record<string, () => void> = {
+    reset: () => chooseRegion(""),
     in: () => engine.zoomBy(0.7),
     out: () => engine.zoomBy(1 / 0.7),
     left: () => engine.rotateBy(-30),
@@ -519,6 +592,7 @@ async function main(): Promise<void> {
     flat: () => engine.tiltTo(engine.getGoal().tilt > 20 ? 0.6 : 55),
   };
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-nudge]")) {
+    button.title = button.getAttribute("aria-label") ?? "";
     button.addEventListener("click", () => nudges[button.dataset.nudge ?? ""]?.());
   }
 

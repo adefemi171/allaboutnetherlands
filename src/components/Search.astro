@@ -14,7 +14,7 @@ const { id, placeholder = "Search guides and places", addresses = false } = Astr
 ---
 
 <div class="search" data-search data-search-addresses={addresses ? "" : undefined}>
-  <label class="visually-hidden" for={id}>Search guides and places</label>
+  <label class="visually-hidden" for={id}>{addresses ? "Search cities, provinces and streets" : "Search guides and places"}</label>
   <input
     class="search__field"
     id={id}

@@ -41,6 +41,7 @@ const lensNames = { terrain: "Terrain", ...Object.fromEntries(Object.entries(LEN
           </li>
         ))}
       </ul>
+      <button class="atlas-regions" type="button" data-lens="provinces" aria-pressed="false">Provinces</button>
       <form class="atlas-search" data-atlas-search role="search">
         <label class="visually-hidden" for="atlas-search">Find a municipality</label>
         <input id="atlas-search" type="search" enterkeyhint="search" placeholder="Find a municipality" autocomplete="off" spellcheck="false" />
@@ -70,6 +71,7 @@ const lensNames = { terrain: "Terrain", ...Object.fromEntries(Object.entries(LEN
         </dl>
       </div>
       <a class="atlas-drive" data-panel-drive hidden></a>
+      <a class="atlas-region-link" data-panel-region hidden></a>
     </aside>
 
     <p class="atlas-tip" data-tip hidden></p>
@@ -146,13 +148,28 @@ const lensNames = { terrain: "Terrain", ...Object.fromEntries(Object.entries(LEN
   .atlas-stats::-webkit-scrollbar { display: none; }
   .atlas-stats li { display: flex; align-items: center; gap: .32rem; color: var(--tone); }
   .atlas-stats .atlas-nation { color: var(--gold); font: 600 1.02rem Georgia, "Times New Roman", serif; letter-spacing: .16em; text-transform: uppercase; }
-  .atlas-search { position: relative; flex: 0 1 250px; margin-left: auto; }
+  .atlas-regions {
+    flex: none;
+    height: 42px;
+    margin-left: auto;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    padding: 0 .85rem;
+    color: var(--ink);
+    background: var(--panel);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .atlas-regions[aria-pressed="true"] { color: #1c2328; background: var(--gold); }
+  .atlas-region-link { display: block; color: var(--gold); margin-top: .8rem; }
+  .atlas-search { position: relative; flex: 0 1 250px; }
   .atlas-search input {
     width: 100%; height: 42px; padding: 0 .8rem; border: 1px solid var(--edge); border-radius: 10px;
     background: var(--panel); color: var(--ink); font: inherit;
   }
   .atlas-search input::placeholder { color: var(--muted); }
-  .atlas-suggestions { position: absolute; z-index: 2; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--edge); border-radius: 10px; background: #111c24; }
+  .atlas-suggestions { max-height: min(45dvh, 20rem); overflow: auto; overscroll-behavior: contain; position: absolute; z-index: 2; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--edge); border-radius: 10px; background: #111c24; }
   .atlas-suggestions :global(button) {
     display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; width: 100%; min-height: 40px; padding: 0 .6rem;
     border: 0; border-radius: 7px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
@@ -161,7 +178,7 @@ const lensNames = { terrain: "Terrain", ...Object.fromEntries(Object.entries(LEN
   .atlas-suggestions :global(small) { color: var(--muted); font-size: .76rem; }
 
   .atlas-panel {
-    position: absolute; top: calc(var(--top) + 52px); right: var(--side); width: min(310px, calc(100% - 24px)); max-height: calc(100% - var(--top) - 130px);
+    position: absolute; top: calc(var(--top) + 52px); right: calc(var(--side) + 52px); width: min(310px, calc(100% - 24px)); max-height: calc(100% - var(--top) - 130px);
     overflow-y: auto; padding: 1rem 1.05rem 1.05rem; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel);
     box-shadow: 0 12px 34px #0009;
   }
@@ -207,9 +224,18 @@ const lensNames = { terrain: "Terrain", ...Object.fromEntries(Object.entries(LEN
   .atlas-credit p { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(300px, 80vw); margin: 0; padding: .7rem .8rem; border: 1px solid var(--edge); border-radius: 10px; background: #111c24; color: var(--muted); font-size: .78rem; line-height: 1.45; }
   .atlas-credit a { color: var(--gold); }
 
+  @media (min-width: 761px) and (max-width: 1040px) {
+    .atlas-mini { display: none; }
+    .atlas-legend { left: var(--side); }
+    .atlas-lenses button { padding-inline: .55rem; }
+  }
   @media (max-width: 760px) {
     .atlas { --side: calc(8px + env(safe-area-inset-left, 0px)); }
-    .atlas-bar { flex-direction: column; gap: 6px; }
+    .atlas-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+    .atlas-regions { height: 44px; grid-area: 1 / 2; }
+    .atlas-bar .atlas-stats { grid-column: 1 / -1; }
+    .atlas-search { grid-area: 1 / 1; }
+    .atlas-stats { mask-image: linear-gradient(to right, #000 94%, transparent); }
     .atlas-stats { order: 2; align-self: stretch; height: 36px; gap: .9rem; padding: 0 .75rem; font-size: .84rem; }
     .atlas-stats .atlas-nation { display: none; }
     .atlas-search { flex: none; width: 100%; margin: 0; }
@@ -221,12 +247,35 @@ const lensNames = { terrain: "Terrain", ...Object.fromEntries(Object.entries(LEN
     .atlas-panel h2 { font-size: 1.35rem; }
     .atlas-yields { gap: 5px; margin-top: .65rem; }
     .atlas-facts, .atlas-drive { margin-top: .65rem; }
-    .atlas-mini, .atlas-zoom, .atlas-tip { display: none; }
+    .atlas-mini, .atlas-tip { display: none; }
+    .atlas-zoom { bottom: auto; top: calc(var(--top) + 94px); grid-auto-flow: column; }
+    .atlas-zoom button { width: 44px; min-height: 44px; }
+    .atlas-bar { z-index: 2; }
+    .atlas:has(.atlas-panel:not([hidden])) .atlas-zoom button:not([data-zoom="reset"]) { display: none; }
     .atlas-dock { left: var(--side); justify-items: stretch; }
     .atlas-lenses button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 .2rem; font-size: .84rem; }
     .atlas-credit summary { min-height: 44px; width: 44px; }
     .atlas-legend { left: var(--side); right: var(--side); bottom: calc(66px + var(--safe-bottom)); }
     .atlas-legend ol :global(li) { flex: 1; min-width: 0; }
     .atlas:has([data-panel]:not([hidden])) .atlas-legend { display: none; }
+  }
+  @media (max-height: 520px) {
+    .atlas-stats, .atlas-mini, .atlas-legend { display: none; }
+    .atlas-bar { max-width: min(55vw, 460px); }
+    .atlas-zoom { top: var(--top); bottom: auto; grid-auto-flow: column; }
+    .atlas-panel { right: var(--side); left: auto; top: calc(var(--top) + 50px); max-height: calc(100dvh - var(--top) - 120px); width: min(41vw, 310px); }
+    .atlas-yields dd { display: block; }
+    .atlas-yields div { grid-template-columns: 1fr auto; }
+    .atlas-yields i { display: none; }
+  }
+  @media (max-height: 635px) { .atlas-stats { display: none; } }
+  @media (min-height: 521px) and (max-height: 635px) and (max-width: 760px) {
+    .atlas-zoom { top: calc(var(--top) + 52px); }
+  }
+  @media (max-width: 365px) {
+    .atlas-lenses { gap: 2px; }
+    .atlas-lenses button { font-size: .77rem; }
+    .atlas-regions { padding-inline: .55rem; }
+    .atlas-search input { padding-inline: .5rem; }
   }
 </style>

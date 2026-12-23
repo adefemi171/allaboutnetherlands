@@ -44,6 +44,8 @@ sources:
     url: "https://www.netherlandsworldwide.nl/legalisation/what-is-legalisation"
   - title: "Netherlands Worldwide: Legalisation of foreign documents for use in the Netherlands"
     url: "https://www.netherlandsworldwide.nl/legalisation/foreign-documents"
+  - title: "NetherlandsWorldwide — Nigerian birth records and legalisation"
+    url: "https://www.netherlandsworldwide.nl/legalisation/foreign-documents/nigeria"
   - title: "IND: Translation and legalisation of documents"
     url: "https://ind.nl/en/translation-and-legalisation-of-documents"
   - title: "European e-Justice Portal: Public documents (multilingual standard forms)"
@@ -102,7 +104,7 @@ Amsterdam, The Hague, Utrecht, Eindhoven and Groningen ask for the same basic do
 - A valid passport or national identity card. A driving licence is not accepted.
 - If you are not an EU, EEA or Swiss citizen: your residence permit or other proof from the IND that you may stay, such as the sticker in your passport or the IND letter.
 - Proof of your address: your rental contract or purchase contract. If you live in someone else's home, bring a signed consent form from the owner or main resident and a copy of their ID.
-- Your original birth certificate.
+- Your original birth certificate. For a birth recorded in Nigeria, check [which Nigerian birth record to bring](/guides/nigerian-birth-certificates/), including the rules for older registrations and legalised copies.
 - If they apply to you: your marriage or divorce certificates, and your children's birth certificates.
 
 The details differ per municipality:
@@ -121,19 +123,20 @@ Eindhoven says it can ask for extra information and proof in some situations. Al
 
 ## Certificates: legalisation and translation
 
-Municipalities want original certificates, not copies. Two extra rules can apply.
+Bring originals where possible. If the issuing country’s instructions allow a legalised copy, confirm with your municipality what it needs for registration.
 
 **Language.** Certificates must be in Dutch, English, French or German. If yours are in another language, you need a translation by a sworn translator. A translator in the Netherlands must be sworn in by a Dutch court.
 
-**Legalisation.** This is proof that a foreign document is genuine. What you need depends on the country that issued it:
+**Legalisation** confirms the signature on a document. The municipality can still verify its contents. The process depends on the issuing country.
 
 | Where the document is from | What you usually need |
 | --- | --- |
 | An EU country | No legalisation. Ask the issuing office for a multilingual standard form, so you do not need a translation. |
 | A country that uses the apostille | One stamp (the apostille) from the authorities in that country. |
-| Any other country | Two steps: first the authorities in that country, then the Dutch embassy there. |
+| Nigeria | Have the document legalised by Nigeria’s Ministry of Foreign Affairs. [Dutch instructions for Nigeria](https://www.netherlandsworldwide.nl/legalisation/foreign-documents/nigeria) |
+| Other countries | Check the issuing country’s rules. Some require an additional step at a Dutch embassy or consulate. |
 
-Look up your country on Netherlands Worldwide to see the exact rule. Legalisation is almost always done in the country that issued the document, and it can take a long time. Start before you move, as described in [Move to the Netherlands](/guides/move-to-the-netherlands/).
+Look up your country on [NetherlandsWorldwide](https://www.netherlandsworldwide.nl/legalisation/foreign-documents) to see the exact rule. Legalisation is almost always done in the country that issued the document, and it can take a long time. Start before you move, as described in [Move to the Netherlands](/guides/move-to-the-netherlands/).
 
 Do not delay your registration because a certificate is missing. In The Hague, for example, certificates are not required to register, and you can hand them in later.
 

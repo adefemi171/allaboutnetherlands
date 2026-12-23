@@ -89,6 +89,7 @@ interface LensScale {
 const euros = (value: number) => `€${value}K`;
 export const LENSES: Record<string, LensScale | null> = {
   terrain: null,
+  provinces: null,
   height: {
     name: "Height", unit: "Metres above sea level",
     breaks: [-4, -2, 0, 2, 5, 15, 50],

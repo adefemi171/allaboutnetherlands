@@ -3,7 +3,13 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { places } from "../data/places";
+import meta from "../data/grid-meta.json";
 import { stages } from "../data/site";
+
+const aliases: Record<string, string> = {
+  "Fryslân": "Friesland", "Noord-Holland": "North Holland", "Zuid-Holland": "South Holland",
+  "Noord-Brabant": "North Brabant",
+};
 
 const kinds = {
   city: "City",
@@ -33,6 +39,10 @@ export const GET: APIRoute = async () => {
       tag: kinds[place.kind],
       url: `/map/?place=${place.id}`,
       id: place.id,
+    })),
+    ...meta.provinces.map(({ code, name }) => ({
+      type: "province", title: name, tag: "Province", also: aliases[name] ?? "",
+      detail: "View this province on the 3D map", url: `/map/?province=${code}`, id: code,
     })),
   ];
   return new Response(JSON.stringify(entries), {

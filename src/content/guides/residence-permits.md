@@ -30,6 +30,8 @@ sources:
     url: "https://ind.nl/en/fees-costs-of-an-application"
   - title: "IND: Required amounts income requirements"
     url: "https://ind.nl/en/required-amounts-income-requirements"
+  - title: "IND — Income thresholds for 2027"
+    url: "https://ind.nl/en/news/fees-and-required-amounts-for-2027-known"
   - title: "IND: Decision periods"
     url: "https://ind.nl/en/after-your-application/decision-periods"
   - title: "IND: Residence permit highly skilled migrant"
@@ -67,7 +69,6 @@ sources:
   - title: "Rijksoverheid: Wanneer mag een kennismigrant in Nederland werken? (in Dutch)"
     url: "https://www.rijksoverheid.nl/onderwerpen/buitenlandse-werknemers/vraag-en-antwoord/wanneer-mag-een-kennismigrant-in-nederland-werken"
 needsCheck:
-  - "The 2027 salary thresholds and income amounts (highly skilled migrant, EU Blue Card, study, partner) were not on the IND required amounts page on 15 November 2026. That page lists amounts up to 31 December 2026 only."
   - "The IND study page does not say whether a student who needs no MVV can apply after arriving. The partner page has a route without MVV (online or by post) but gives no time limit for applying after arrival."
   - "The IND pages for the highly skilled migrant, EU Blue Card and self-employed routes mention applying within 3 months after travelling to the Netherlands. They do not say in so many words that this is the route for people who need no MVV. The orientation year page does not cover applicants abroad who need no MVV."
   - "Whether you may work while waiting for a first decision is not stated on the IND pages for the EU Blue Card, study, partner and self-employed routes."
@@ -112,7 +113,7 @@ A residence endorsement sticker (*verblijfsaantekening*) is proof that you may w
 
 ## The main routes
 
-Fees change every 1 January. The 2027 fees were published in the Government Gazette (*Staatscourant*) and apply from 1 January 2027. The salary and income amounts below are for 2026. The IND had not published the 2027 amounts on 15 November 2026.
+Fees change every 1 January. The 2027 fees were published in the Government Gazette (*Staatscourant*) and apply from 1 January 2027. The salary and income examples below use 2026 figures. For applications from January 2027, check the [new IND amounts](https://ind.nl/en/news/fees-and-required-amounts-for-2027-known).
 
 | Route | Who applies | IND fee in 2026 | IND fee from 1 January 2027 |
 | --- | --- | --- | --- |
@@ -127,14 +128,14 @@ Fees change every 1 January. The 2027 fees were published in the Government Gaze
 - **EU Blue Card.** Your employer does not have to be a recognised sponsor. You need a higher-education diploma from a course of at least 3 years, or 5 years of relevant work experience, and a contract of at least 6 months. The IND recommends that your employer applies in the Netherlands. You may also apply to the IND yourself. The 2026 salary requirement is €5,942 gross per month. A reduced amount of €4,754 applies to graduates of a higher education programme who apply within 3 years after graduating or getting their doctorate.
 - **Orientation year (*zoekjaar*).** You apply yourself. From abroad you apply at the Dutch embassy or consulate. For people who graduated in the Netherlands, or from a top-ranked foreign university, in the last 3 years. You get 1 year to look for work and may take any job. It cannot be extended.
 - **Study.** Only your school or university can apply for you. You must show you have enough money to live on (€1,130.77 per month in 2026) and earn at least 50% of your credits each year. You may work 16 hours a week, or full-time in June, July and August. Your employer needs a work permit for you.
-- **Partner.** Your partner in the Netherlands usually applies, online or by post. You can also apply yourself, for example at the Dutch embassy or consulate abroad. You must both be 21 or older and live together. Your partner must earn at least €2,337.00 gross per month, not counting holiday allowance (amount for 1 July to 31 December 2026). Most people who need an MVV must first pass the civic integration exam abroad.
+- **Partner.** You or your partner can apply. On the regular route you usually need to be at least 21, plan to live at the same address and meet the sponsor income test. Check the [IND partner permit rules](https://ind.nl/en/residence-permits/family-and-partner/residence-permit-for-partner) for exceptions. If one of you is moving from Nigeria, see the [sponsor and applicant checklists](/guides/partner-sponsorship-nigeria/) for income amounts, relationship evidence and the exam abroad.
 - **Self-employed.** You apply yourself. With an MVV you apply at the Dutch embassy or consulate and then send the application to the IND within 3 weeks. Your business must serve an essential interest of the Dutch economy, which is assessed with a points system. The permit is valid for up to 2 years.
 
 ### Planned stricter rules for highly skilled migrants
 
 In 2025 the government announced stricter rules for highly skilled migrants. It wants to raise the salary requirement for people under 30 to 1.1 times the average gross annual salary. It also wants tougher rules for recognised sponsors. A sponsor would lose its recognition after 3 or more fines in 4 years, or if it has employed no highly skilled migrant for 2 years.
 
-These plans are not in force. Business.gov.nl says the start date is not yet known and that the proposals have not passed parliament. It expects the salary thresholds to rise by more than the usual yearly indexation in 2027. The IND had not published 2027 amounts on 15 November 2026.
+These plans are not in force. Business.gov.nl says the start date is not yet known and that the proposals have not passed parliament. Check the [IND’s published thresholds](https://ind.nl/en/news/fees-and-required-amounts-for-2027-known) for the amounts that apply from January 2027.
 
 ## Recognised sponsors
 
@@ -147,4 +148,4 @@ A recognised sponsor (*erkend referent*) is an employer or school that the IND h
 3. **Take a tuberculosis test if the IND asks for one.** You do it at the municipal health service (GGD) within 3 months of receiving your permit.
 4. **Register with the municipality.** See [Register and get a BSN](/guides/register-and-get-a-bsn/).
 
-For what comes next, follow [the checklist](/guides/move-to-the-netherlands/).
+For what comes next, follow [the checklist](/guides/move-to-the-netherlands/). If you already live here, compare [Dutch permanent residence, EU long-term residence and naturalisation](/guides/permanent-residence-and-dutch-citizenship/).

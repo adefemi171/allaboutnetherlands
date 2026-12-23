@@ -3,6 +3,7 @@
 // a single street, and the controls to move it.
 
 import * as THREE from "three";
+import { FOV } from "./framing";
 import { places, type Place } from "../data/places";
 import { Aerial, type GroundMode } from "./aerial";
 import { buildGlobe, type Globe } from "./globe";
@@ -51,7 +52,6 @@ export interface EngineOptions {
 }
 
 const RAD = Math.PI / 180;
-const FOV = 32;
 const MIN_DIST = 0.1;
 const MAX_DIST = 2600;
 const MAX_TILT = 72;
@@ -188,10 +188,10 @@ export class MapEngine {
   }
 
   /** Send the camera somewhere. Fields left out keep their current goal. */
-  setGoal(pose: Partial<Pose>, speed = 4): void {
+  setGoal(pose: Partial<Pose>, speed = 4, immediate = false): void {
     Object.assign(this.goal, pose);
     this.stiffness = speed;
-    if (this.options.reducedMotion) this.pose = { ...this.goal };
+    if (immediate || this.options.reducedMotion) this.pose = { ...this.goal };
     this.dirty = true;
   }
 
@@ -209,12 +209,12 @@ export class MapEngine {
   }
 
   flyToPlace(place: Place): void {
-    this.setGoal(this.poseFor(place), 2.6);
+    this.setGoal({ ...this.poseFor(place), shiftX: 0, shiftY: 0 }, 2.6);
   }
 
   /** Go down to the streets around a point (scene km). */
   flyToStreets(x: number, z: number): void {
-    this.setGoal({ x, z, ...STREET_VIEW }, 2.2);
+    this.setGoal({ x, z, ...STREET_VIEW, shiftX: 0, shiftY: 0 }, 2.2);
   }
 
   /** Have the streets for a view loaded before the camera gets there. */
@@ -349,9 +349,9 @@ export class MapEngine {
         x,
         y: 0.5,
         z,
-        rank: 5,
-        minDistance: 210,
-        maxDistance: 1100,
+        rank: 1.5,
+        minDistance: 155,
+        maxDistance: 1850,
         interactive: false,
       });
     }

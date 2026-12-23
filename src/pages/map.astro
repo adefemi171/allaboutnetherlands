@@ -35,8 +35,17 @@ import { BUILDING_ERAS, STREET } from "../map/style";
     </Stage>
 
     <div class="explore__left">
-      <Search id="map-search" placeholder="Find a city, a university, a street" addresses />
-
+      <Search id="map-search" placeholder="City, street or postcode" addresses />
+      <div class="explore__regions">
+        <select data-province aria-label="View a province">
+          <option value="">All provinces</option>
+          {meta.provinces.slice().sort((a, b) => a.name.localeCompare(b.name, "nl")).map(p =>
+            <option value={p.code}>{p.name}</option>
+          )}
+        </select>
+        <a href="/atlas/?lens=provinces">Province map <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="explore__panels">
       <article class="card place" data-place hidden>
         <button class="place__close" type="button" data-place-close aria-label="Close">
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -84,13 +93,14 @@ import { BUILDING_ERAS, STREET } from "../map/style";
           <a href="/satellite/" data-overhead-satellite>Full satellite view</a>
         </p>
       </article>
+      </div>
     </div>
 
     <SceneDialog />
 
-    <details class="card controls" data-controls open>
+    <details class="card controls" data-controls>
       <summary>
-        <span>Light and water</span>
+        <span>Map settings</span>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
@@ -225,6 +235,9 @@ import { BUILDING_ERAS, STREET } from "../map/style";
     </details>
 
     <div class="nudge" role="group" aria-label="Move the map">
+      <button type="button" data-nudge="reset" aria-label="Show the whole Netherlands" title="Show the whole Netherlands">
+        <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M2 10v4h4M10 14h4v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
       <button type="button" data-nudge="in" aria-label="Zoom in">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
       </button>
@@ -319,11 +332,52 @@ import { BUILDING_ERAS, STREET } from "../map/style";
     width: 100%;
   }
   .explore__left :global(.search__field) {
-    height: 2.7rem;
+    height: 2.75rem;
+    font-size: 1rem;
     background-color: color-mix(in srgb, var(--ink-800) 90%, transparent);
     backdrop-filter: blur(12px);
   }
 
+  .explore__regions {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .explore__regions select, .explore__regions a {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    background: var(--ink-800);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0 .6rem;
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .explore__regions a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    text-decoration: none;
+    font-size: .92rem;
+    color: var(--water);
+  }
+  .explore__regions a:hover { text-decoration: underline; }
+  .explore__regions select:has(option:checked:not([value=""])) { border-color: var(--signal); }
+  .explore__panels {
+    display: grid;
+    gap: .6rem;
+    max-height: calc(100dvh - var(--header-offset) - 11.5rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .explore__panels:has(article:not([hidden])) { grid-row: 2; }
+  .explore__left:has(article:not([hidden])) .explore__regions { display: none; }
+  .explore__left:has(.search__results:not([hidden])) .explore__regions { visibility: hidden; }
   .place {
     position: relative;
     padding: 1.1rem 1.2rem 1.2rem;
@@ -434,6 +488,10 @@ import { BUILDING_ERAS, STREET } from "../map/style";
     overscroll-behavior: contain;
   }
   .controls summary {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ink-800);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -444,6 +502,12 @@ import { BUILDING_ERAS, STREET } from "../map/style";
     cursor: pointer;
     list-style: none;
     touch-action: manipulation;
+  }
+  @media (min-width: 721px) {
+    .controls:not([open]) { width: auto; }
+    .controls[open] ~ .nudge { right: 20.25rem; }
+    .explore__foot { max-width: 48vw; }
+    .explore__credit { max-width: 46vw; }
   }
   .controls summary::-webkit-details-marker {
     display: none;
@@ -664,8 +728,8 @@ import { BUILDING_ERAS, STREET } from "../map/style";
   .nudge button {
     display: grid;
     place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border: 0;
     background: none;
     color: var(--text);
@@ -691,18 +755,14 @@ import { BUILDING_ERAS, STREET } from "../map/style";
      * the overlapping mobile browser toolbar (Safari sits on top of the page).
      */
     .explore {
-      --dock: calc(var(--safe-bottom) + var(--browser-bottom));
+      --dock: var(--safe-bottom);
       --controls-bar: 3.4rem;
     }
     .explore__left {
       left: 0.75rem;
       top: calc(var(--header-offset) + 0.45rem);
       width: calc(100% - 1.5rem);
-      max-height: calc(
-        100dvh - var(--header-offset) - var(--controls-bar) - var(--dock) - 1.5rem
-      );
-      overflow: auto;
-      overscroll-behavior: contain;
+      gap: .45rem;
       pointer-events: none;
     }
     .explore__left > :global(*) {
@@ -713,15 +773,13 @@ import { BUILDING_ERAS, STREET } from "../map/style";
       width: 100%;
       max-height: min(16rem, 38dvh);
     }
+    .explore__left :global(.search__key) { display: none; }
+    .explore__panels {
+      max-height: min(36dvh, calc(100dvh - var(--header-offset) - var(--dock) - 11rem));
+    }
     .place,
     .overhead {
-      max-height: min(38dvh, 20rem);
-      overflow: auto;
-      overscroll-behavior: contain;
       padding: 1rem 1rem 1.05rem;
-    }
-    .overhead {
-      max-height: min(48dvh, 26rem);
     }
     .place h2 {
       font-size: 1.25rem;
@@ -740,7 +798,6 @@ import { BUILDING_ERAS, STREET } from "../map/style";
       box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
     }
     .controls summary {
-      position: relative;
       justify-content: center;
       min-height: var(--controls-bar);
       padding: 1.2rem 2.6rem 0.9rem;
@@ -772,8 +829,8 @@ import { BUILDING_ERAS, STREET } from "../map/style";
     }
     .explore__foot {
       left: 0.75rem;
-      bottom: calc(var(--controls-bar) + var(--dock) + 0.65rem);
-      max-width: calc(100% - 5.2rem);
+      bottom: calc(var(--controls-bar) + var(--dock) + 4.1rem);
+      max-width: calc(100% - 1.5rem);
     }
     .explore__foot .hud {
       font-size: 0.64rem;
@@ -784,17 +841,24 @@ import { BUILDING_ERAS, STREET } from "../map/style";
     .explore__credit {
       display: none;
     }
-    /* Pinching does the rest on a phone. The way down to the streets stays. */
+    .explore__foot .hud { width: fit-content; }
+    .explore:has(.controls[open]) .nudge,
+    .explore:has(.controls[open]) .explore__foot { visibility: hidden; }
     .nudge {
-      right: 0.75rem;
-      bottom: calc(var(--controls-bar) + var(--dock) + 0.65rem);
+      left: 50%;
+      right: auto;
+      translate: -50% 0;
+      grid-auto-flow: column;
+      bottom: calc(var(--controls-bar) + var(--dock) + .55rem);
     }
     .nudge button {
       width: 2.85rem;
       height: 2.85rem;
     }
-    .nudge button:not([data-streets-toggle]) {
-      display: none;
+    .nudge button + button { border-top: 0; border-left: 1px solid var(--line); }
+    @media (max-width: 355px) {
+      .nudge button { width: 44px; }
+      .explore__regions select, .explore__regions a { padding-inline: .35rem; }
     }
     .check,
     .slider,
@@ -806,5 +870,20 @@ import { BUILDING_ERAS, STREET } from "../map/style";
       place-items: center;
       padding: 0.55rem 0.4rem;
     }
+  }
+  @media (max-height: 540px) and (min-width: 721px) {
+    .nudge { grid-auto-flow: column; bottom: .7rem; }
+    .nudge button + button { border-top: 0; border-left: 1px solid var(--line); }
+    .explore__credit { display: none; }
+    .explore__foot { max-width: 44vw; }
+    .controls[open] ~ .nudge { right: 1.1rem; }
+  }
+  @media (max-height: 500px) {
+    .explore__foot { display: none; }
+    .explore__left { width: min(19rem, 55vw); }
+    .explore__panels { max-height: calc(100dvh - var(--header-offset) - 8rem); }
+    .explore__regions { flex-wrap: wrap; }
+    .explore__regions a { display: none; }
+    .controls[open] { z-index: 6; }
   }
 </style>

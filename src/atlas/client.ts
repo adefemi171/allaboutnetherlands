@@ -1,6 +1,7 @@
+import grid from "../data/grid-meta.json";
 import { terrainTile } from "./terrain";
 import { feedback } from "../scripts/feedback";
-import { LENSES, PROVINCE_COLORS, TERRAIN, YIELDS, routePath, type City, type Lens, type World } from "./data";
+import { meta, LENSES, PROVINCE_COLORS, TERRAIN, YIELDS, routePath, type City, type Lens, type World } from "./data";
 
 type Point = { x: number; y: number };
 type Box = { x: number; y: number; w: number; h: number };
@@ -192,6 +193,7 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
   function recolor(): void {
     const scaleOf = LENSES[lens];
     hexColors = Array.from({ length: count }, (_, h) => {
+      if (lens === "provinces") return isLand(h) ? PROVINCE_COLORS[provinceOf(h) - 1] : backdrop();
       if (!scaleOf) return terrainColor(h);
       if (isWater(h)) return terrain[h] === "s" ? "#10202e" : "#16303f";
       const value = lensValue(h);
@@ -255,10 +257,11 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
       }
     }
     const tint = lens === "terrain";
-    strokeLines(target, townLines, tint ? "rgba(20,32,24,.22)" : "rgba(8,16,22,.3)", px);
+    if (lens !== "provinces") strokeLines(target, townLines, tint ? "rgba(20,32,24,.22)" : "rgba(8,16,22,.3)", px);
     strokeLines(target, coast, tint ? "rgba(246,232,180,.5)" : "rgba(150,190,210,.35)", px * 1.4);
     strokeLines(target, frontier, tint ? "rgba(30,22,16,.75)" : "rgba(220,230,235,.5)", px * 1.8);
-    strokeLines(target, provinceLines, tint ? "rgba(44,26,18,.8)" : "rgba(235,240,240,.6)", px * 1.6, [px * 5, px * 3.5]);
+    if (lens === "provinces") strokeLines(target, provinceLines, "#182635", px * 2.8);
+    else strokeLines(target, provinceLines, tint ? "rgba(44,26,18,.8)" : "rgba(235,240,240,.6)", px * 1.6, [px * 5, px * 3.5]);
   }
   function paintDetail(target: CanvasRenderingContext2D, h: number): void {
     const code = terrain[h];
@@ -308,6 +311,64 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
     ctx.letterSpacing = "0px";
   }
 
+  // Keep the text attached to its province on narrow screens. Draw the
+  // leader back to the original anchor when the name has to move.
+  const regionLabels: (Box & { index: number })[] = [];
+  function drawRegions() {
+    const size = Math.min(19, Math.max(12, scale() * 7.5));
+    const font = `700 ${size}px "Overpass Variable", sans-serif`;
+    const h = size + 8;
+    // In landscape, move labels into the margins instead of stacking
+    // them on a narrow strip of land. Keep each side in north-south order.
+    const columns = width > 480 && height - inset.top - inset.bottom < 325 && zoom <= 1.1;
+    const west = [1, 7, 6, 8, 10, 9];
+    const east = [0, 2, 4, 3, 5, 11];
+    for (const [index, province] of world.provinces.entries()) {
+      const anchor = project(...province.at);
+      if (anchor.x < 0 || anchor.x > width || anchor.y < inset.top || anchor.y > height - inset.bottom) continue;
+      ctx.font = font;
+      const w = Math.ceil(ctx.measureText(province.name).width) + 10;
+      let box: Box | undefined;
+      if (columns) {
+        const left = west.includes(index);
+        const row = (left ? west : east).indexOf(index);
+        const y = inset.top + (row + .5) * (height - inset.top - inset.bottom) / 6;
+        const margin = span.x * scale() / 2 + 12;
+        box = { x: width / 2 + (left ? -margin - w : margin), y: y - h / 2, w, h };
+      }
+      for (const dy of [0, -1, 1, -2, 2, -3, 3]) {
+        if (box) break;
+        const y = anchor.y + dy * (h + 2) - h / 2;
+        if (y < inset.top || y + h > height - inset.bottom) continue;
+        const x = Math.max(5, Math.min(width - w - 5, anchor.x - w / 2));
+        if (regionLabels.some(b => x < b.x + b.w + 3 && x + w + 3 > b.x && y < b.y + b.h + 1 && y + h + 1 > b.y)) continue;
+        box = { x, y, w, h };
+        break;
+      }
+      if (!box) continue;
+      regionLabels.push({ ...box, index });
+      const { x, y } = box;
+      if (columns || Math.abs(y + h / 2 - anchor.y) > h / 2) {
+        ctx.beginPath();
+        ctx.moveTo(anchor.x, anchor.y);
+        ctx.lineTo(x + w / 2, y + h / 2);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = columns ? "#fcf4da" : "#132736";
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(anchor.x, anchor.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#132736";
+        ctx.fill();
+      }
+      ctx.fillStyle = "rgba(10,25,36,.87)";
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 5);
+      ctx.fill();
+      ctx.fillStyle = "#fff8e4";
+      ctx.fillText(province.name, x + w / 2, y + h / 2 + 1);
+    }
+  }
+
   function draw(): void {
     pending = 0;
     const s = scale();
@@ -336,20 +397,29 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
+    regionLabels.length = 0;
+    if (lens === "provinces") {
+      banners = [];
+      drawRegions();
+      paintMinimapView();
+      if (width > 1 && height > 1) status.hidden = true;
+      return;
+    }
     // Province names fade out as the cities take over.
     const fade = Math.max(0, Math.min(1, (3.4 - zoom) / 1.4));
+    const placed: Box[] = [];
     if (fade > 0) {
       const size = Math.max(10, Math.min(24, 6.5 * s));
-      const placed: Box[] = [];
       for (const province of world.provinces) {
         const at = project(province.at[0], province.at[1]);
-        if (at.x < -80 || at.x > width + 80 || at.y < -20 || at.y > height + 20) continue;
+        if (at.y < inset.top + size || at.y > height - inset.bottom - size) continue;
         const name = province.name.toUpperCase();
         const half = name.length * size * 0.47;
+        if (at.x < half || at.x + half > width) continue;
         if (placed.some((other) => Math.abs(other.y - at.y) < size * 1.1 && Math.abs(other.x - at.x) < half + other.w)) continue;
         placed.push({ x: at.x, y: at.y, w: half, h: size });
         label(name, at.x, at.y, `600 ${size}px Georgia, "Times New Roman", serif`,
-          `rgba(250,240,210,${0.5 * fade})`, `rgba(18,26,22,${0.3 * fade})`, `${size * 0.25}px`);
+          `rgba(250,240,210,${0.84 * fade})`, `rgba(18,26,22,${0.78 * fade})`, `${size * 0.25}px`);
       }
     }
 
@@ -395,6 +465,9 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
       ctx.font = `small-caps 700 ${fontSize + 1}px Georgia, "Times New Roman", serif`;
       const nameWidth = ctx.measureText(city.name).width + 16;
       const box = { x: at.x - (chipWidth + nameWidth) / 2, y: at.y - tall - 9, w: chipWidth + nameWidth, h: tall };
+      if (!active && (box.x < 3 || box.x + box.w > width - 3)) continue;
+      if (!active && placed.some(p => box.x < p.x + p.w && box.x + box.w > p.x - p.w
+        && box.y < p.y + p.h && box.y + box.h > p.y - p.h)) continue;
       if (!active && banners.some((other) => box.x < other.x + other.w + 4 && other.x < box.x + box.w + 4
         && box.y < other.y + other.h + 3 && other.y < box.y + box.h + 3)) continue;
       banners.push({ ...box, city });
@@ -479,7 +552,9 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
   });
 
   // ---- camera
+  let atHome = true;
   function setView(point: Point, nextZoom: number): void {
+    atHome = false;
     camera = {
       x: Math.max(bounds.west - 20, Math.min(bounds.east + 20, point.x)),
       y: Math.max(bounds.north - 20, Math.min(bounds.south + 20, point.y)),
@@ -496,15 +571,34 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
   /** Centres a hex in the part of the map the panel does not cover. */
   function flyTo(h: number, minZoom: number): void {
     const nextZoom = Math.max(zoom, minZoom);
-    const covered = panel.hidden ? { x: 0, y: 0 } : width < 760
-      ? { x: 0, y: panel.offsetHeight / 2 } : { x: panel.offsetWidth / 2, y: 0 };
-    setView({ x: cx[h] + covered.x / (fit * nextZoom), y: cy[h] + covered.y / (fit * nextZoom) }, nextZoom);
+    const rect = panel.getBoundingClientRect();
+    const below = width <= 760 && height > 520;
+    const right = panel.hidden || below ? width : rect.left;
+    const bottom = !panel.hidden && below ? rect.top : height - inset.bottom;
+    const x = (width - right) / 2;
+    const y = (height - bottom - inset.top) / 2;
+    setView({ x: cx[h] + x / (fit * nextZoom), y: cy[h] + y / (fit * nextZoom) }, nextZoom);
   }
 
   // ---- the panel
   const panel = query("[data-panel]");
   const drive = query<HTMLAnchorElement>("[data-panel-drive]");
   const yieldMax = Object.fromEntries(YIELDS.map(({ key }) => [key, Math.max(...cities.map((city) => city[key] ?? 0))]));
+  const regionLink = query<HTMLAnchorElement>("[data-panel-region]");
+  function regionAction(index: number) {
+    regionLink.hidden = false;
+    regionLink.textContent = `Explore ${world.provinces[index].name} in 3D →`;
+    regionLink.href = `/map/?province=${grid.provinces[index].code}`;
+  }
+  function showRegion(index: number) {
+    const province = world.provinces[index];
+    closePanel();
+    openPanel("Province", province.name,
+      `${cities.filter(city => city.province === index).length} municipalities · ${num.format(province.people)} residents (${meta.vintage.people})`);
+    query("[data-panel-city]").hidden = true;
+    drive.hidden = true;
+    regionAction(index);
+  }
   function updateUrl(): void {
     const url = new URL(location.href);
     if (selected) url.searchParams.set("municipality", selected.code);
@@ -517,7 +611,9 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
     query("[data-panel-kicker]").textContent = kicker;
     query("[data-panel-name]").textContent = name;
     query("[data-panel-lead]").textContent = lead;
+    regionLink.hidden = true;
     panel.hidden = false;
+    panel.scrollTop = 0;
   }
   function showCity(city: City, fly = false): void {
     selected = city;
@@ -548,6 +644,7 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
       drive.href = routePath(route.id);
       drive.textContent = `Drive ${route.name} in 3D →`;
     }
+    regionAction(city.province);
     if (fly) flyTo(city.hex, 3);
     updateUrl();
     render();
@@ -598,7 +695,9 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
     button.addEventListener("click", () => {
       if (button.dataset.lens === lens) return;
       pulse("tap");
+      if (lens === "provinces" || button.dataset.lens === "provinces") zoomButton("reset");
       showLens(button.dataset.lens as Lens);
+      measure();
       updateUrl();
     });
   }
@@ -615,11 +714,24 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
   const bannerAt = (point: Point) => banners.findLast((box) =>
     point.x >= box.x && point.x <= box.x + box.w && point.y >= box.y && point.y <= box.y + box.h)?.city;
   const markerAt = (point: Point, reach: number) => markers.find((marker) => {
-    if (marker.kind === "landmark" && zoom < 1.5) return false;
+    if (lens === "provinces" || (marker.kind === "landmark" && zoom < 1.5)) return false;
     const at = project(cx[marker.hex], cy[marker.hex]);
     return Math.hypot(at.x - point.x, at.y - point.y) <= reach;
   });
+  function regionAt(point: Point) {
+    const label = regionLabels.find(b => point.x >= b.x && point.x <= b.x + b.w && point.y >= b.y && point.y <= b.y + b.h);
+    if (label) return label.index;
+    const worldPoint = unproject(point);
+    const h = hexAt(worldPoint.x, worldPoint.y);
+    return h >= 0 && isLand(h) ? provinceOf(h) - 1 : -1;
+  }
   function pick(point: Point, touch: boolean): void {
+    if (lens === "provinces") {
+      const index = regionAt(point);
+      if (index < 0) return closePanel();
+      if (touch) pulse("select");
+      return showRegion(index);
+    }
     const banner = bannerAt(point);
     if (banner) { if (touch) pulse("select"); return showCity(banner); }
     const marker = markerAt(point, touch ? 18 : 10);
@@ -633,6 +745,7 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
     else closePanel();
   }
   function describe(point: Point): string {
+    if (lens === "provinces") return world.provinces[regionAt(point)]?.name ?? "";
     const marker = markerAt(point, 10);
     if (marker) return marker.kind === "route" ? `${marker.name} · drive it in 3D` : marker.name;
     const worldPoint = unproject(point);
@@ -663,8 +776,8 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
       const text = describe(next);
       tip.hidden = !text;
       tip.textContent = text;
-      tip.style.transform = `translate(${Math.min(next.x + 14, width - 230)}px, ${next.y + 16}px)`;
-      const over = bannerAt(next) || markerAt(next, 10) ? 1 : 0;
+      tip.style.transform = `translate(${Math.min(next.x + 14, width - tip.offsetWidth - 8)}px, ${Math.min(next.y + 16, height - tip.offsetHeight - 8)}px)`;
+      const over = text || bannerAt(next) ? 1 : 0;
       if (over !== hovered) canvas.style.cursor = (hovered = over) ? "pointer" : "";
       return;
     }
@@ -697,7 +810,11 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
     zoomAt(at, at, 1.8);
   });
   function zoomButton(value: string): void {
-    if (value === "reset") setView(home(), 1);
+    if (value === "reset") {
+      closePanel();
+      setView(home(), 1);
+      atHome = true;
+    }
     else setView(camera, zoom * (value === "in" ? 1.5 : 1 / 1.5));
   }
   canvas.addEventListener("keydown", (event) => {
@@ -733,6 +850,10 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
     input.value = "";
     suggestions.hidden = true;
     input.blur();
+    if (lens === "provinces") {
+      showLens("terrain");
+      measure();
+    }
     showCity(city, true);
   }
   input.addEventListener("input", () => {
@@ -765,7 +886,7 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
     if (first) choose(first);
   });
 
-  new ResizeObserver(() => {
+  function measure() {
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
     pixelRatio = Math.min(2, devicePixelRatio);
@@ -776,13 +897,23 @@ function run(root: HTMLElement, world: World, status: HTMLElement): void {
       top: query(".atlas-bar").getBoundingClientRect().bottom - top,
       bottom: height - (query(".atlas-lenses").getBoundingClientRect().top - top),
     };
-    const first = fit === 1;
-    fit = Math.min((width - 12) / span.x, (height - inset.top - inset.bottom - 12) / span.y);
-    if (first && !selected) camera = home();
+    if (width <= 760 && height > 520) {
+      inset.top = query(".atlas-zoom").getBoundingClientRect().bottom - top;
+      if (!legend.hidden) inset.bottom = height - (legend.getBoundingClientRect().top - top);
+    }
+    fit = Math.max(.2, Math.min((width - 20) / span.x,
+      (height - inset.top - inset.bottom - 20) / span.y));
+    if (atHome) camera = home();
     render();
-  }).observe(canvas);
+  }
 
+  if (selected && lens === "provinces") lens = "terrain";
   showLens(lens);
+  measure();
   if (selected) showCity(selected, true);
+  new ResizeObserver(() => {
+    measure();
+    if (selected && !atHome) flyTo(selected.hex, zoom);
+  }).observe(canvas);
   void document.fonts?.ready.then(render);
 }

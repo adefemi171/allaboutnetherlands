@@ -269,7 +269,7 @@ export class Labels {
         const right = sx + w / 2 + pad;
         const top = (below ? sy - h : sy - h / 2) - pad;
         const bottom = (below ? sy : sy + h / 2) + pad;
-        let room = true;
+        let room = spec.kind === "pin" || (left >= 0 && right <= width && top >= 0 && bottom <= height);
         for (const [l, t, r, b] of placed) {
           if (left < r && right > l && top < b && bottom > t) {
             room = false;
@@ -285,6 +285,15 @@ export class Labels {
           if (others) others.push([sx, sy]);
           else repeats.set(spec.text, [[sx, sy]]);
         }
+      }
+
+      // Even unnamed dots have a hit target. Keep them off names and
+      // separate adjacent markers until the visitor zooms in.
+      if (visible && dot) {
+        const radius = 7;
+        visible = !placed.some(([l, t, r, b]) =>
+          sx + radius > l && sx - radius < r && sy + radius > t && sy - radius < b);
+        if (visible) placed.push([sx - radius, sy - radius, sx + radius, sy + radius]);
       }
 
       if (visible) {

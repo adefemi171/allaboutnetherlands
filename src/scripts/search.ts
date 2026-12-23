@@ -1,7 +1,7 @@
 // Behaviour for every search box on the page (see components/Search.astro).
 
 interface Entry {
-  type: "guide" | "place" | "address";
+  type: "guide" | "place" | "province" | "address";
   title: string;
   /** Other names to match, such as the English name of a city. */
   also: string;
@@ -133,10 +133,10 @@ function setup(root: HTMLElement): void {
       }
       return;
     }
-    // On the map page a place result moves the map instead of reloading it.
+    // On the map, move the camera without reloading the scene.
     if (entry.id) {
       const handled = !window.dispatchEvent(
-        new CustomEvent("aan:place", { detail: entry.id, cancelable: true }),
+        new CustomEvent(entry.type === "province" ? "aan:province" : "aan:place", { detail: entry.id, cancelable: true }),
       );
       if (handled) {
         event?.preventDefault();
@@ -154,7 +154,7 @@ function setup(root: HTMLElement): void {
     if (!query) return close();
     const entries = await loadIndex();
     // The field may have changed while the index was loading.
-    if (plain(field.value.trim()) !== query) return;
+    if (plain(field.value.trim()) !== query || document.activeElement !== field) return;
     local = entries
       .map((entry) => ({ entry, rank: score(entry, query) }))
       .filter((scored) => scored.rank > 0)
@@ -185,7 +185,7 @@ function setup(root: HTMLElement): void {
         // Typed on, or the service is down. The local results stand.
         if ((error as Error).name === "AbortError") return;
       }
-      if (field.value.trim() !== text) return;
+      if (field.value.trim() !== text || list.hidden) return;
       remote = found;
       remoteFor = text;
       looking = false;
@@ -279,14 +279,15 @@ document.querySelectorAll<HTMLElement>("[data-search]").forEach((root) => {
   setup(root);
 });
 
-// "/" jumps to the first search box that is on screen.
+// Prefer the map search, which also handles street addresses.
 if (!document.documentElement.dataset.searchKey) {
   document.documentElement.dataset.searchKey = "true";
   document.addEventListener("keydown", (event) => {
     if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest("input, textarea, select, [contenteditable]")) return;
-    const field = [...document.querySelectorAll<HTMLInputElement>(".search__field")].find(
+    const field = document.querySelector<HTMLInputElement>("#map-search") ??
+      [...document.querySelectorAll<HTMLInputElement>(".search__field")].find(
       (candidate) => candidate.offsetParent !== null,
     );
     if (field) {

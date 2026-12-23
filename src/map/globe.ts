@@ -308,7 +308,7 @@ export async function buildGlobe(
         world.visible = !loaded && far > 0.01;
       }
       if (europe) {
-        const near = 1 - far;
+        const near = (1 - far) * smoothstep(450, 1800, distance);
         europe.material.uniforms.uOpacity.value = near;
         europe.visible = near > 0.01;
       }

@@ -870,10 +870,11 @@ button.map-label.is-dot:hover::after {
   translate: -50% -50%;
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
+  font-weight: 650;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.72);
+  color: #fff3d4;
+  pointer-events: none;
 }
 .map-label--water {
   translate: -50% -50%;
