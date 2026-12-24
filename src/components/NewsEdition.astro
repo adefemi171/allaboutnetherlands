@@ -21,6 +21,7 @@ const newer = months[index - 1];
     <nav class="crumbs" aria-label="News">
       <a href="/whats-new/" aria-current={month ? undefined : "page"}>What’s new</a>
       <a href="/whats-new/archive/">Monthly archive</a>
+      <a href="/things-to-do/">Things to do by month</a>
       {month && <span aria-current="page">{monthName(month)}</span>}
     </nav>
     <header class="mast">
@@ -33,7 +34,7 @@ const newer = months[index - 1];
             {month ? "Latest updates" : monthName(key) + " roundup"} <span aria-hidden="true">→</span>
           </a>
           {!month && deadlines.length > 0 && <a class="jump mobile-dates" href="#dates-title">Dates ↓</a>}
-          <a class="jump" href="#official">Official notices ↓</a>
+          {list.length > 0 && <a class="jump" href="#official">Official notices ↓</a>}
         </div>
       </div>
       <div class="art"><Canal /></div>
@@ -56,6 +57,7 @@ const newer = months[index - 1];
                 <p class="action">{note.action}</p>
                 <div class="refs">
                   {note.sources.map(([label, url]) => <a href={url}>{label} ↗</a>)}
+                  {note.trip && <a class="guide" href={note.trip}>Explore all 12 provinces →</a>}
                   {note.guide && <a class="guide" href={`/guides/${note.guide}/`}>{note.guideLabel ?? "Related guide"} →</a>}
                 </div>
               </article>
@@ -74,7 +76,7 @@ const newer = months[index - 1];
             ))}
           </section>
         )}
-        <section id="official" aria-labelledby="notice-title" data-section>
+        {list.length > 0 && <section id="official" aria-labelledby="notice-title" data-section>
           <h2 id="notice-title">Official notices</h2>
           <p>Headlines link directly to the publisher. Dates refer to the notice, not necessarily when a change takes effect.</p>
           <ul class="notices">
@@ -87,7 +89,7 @@ const newer = months[index - 1];
             })}
           </ul>
           {!month && <a class="jump" href="/whats-new/archive/">See all months →</a>}
-        </section>
+        </section>}
       </div>
 
       <aside>

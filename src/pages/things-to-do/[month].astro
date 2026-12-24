@@ -1,0 +1,124 @@
+---
+import Base from "../../layouts/Base.astro";
+import { tripEditions, tripMonth, tripName, tripURL, tripMonths, tripTitle, tripIntro, province } from "../../data/trips";
+
+export function getStaticPaths() {
+  return tripEditions.map(issue => ({ params: { month: issue.month }, props: { issue } }));
+}
+const {issue} = Astro.props;
+const key = issue.month;
+const pos = tripMonths.indexOf(key);
+const neighbours = [tripMonths[pos + 1], tripMonths[pos - 1]].filter(Boolean);
+const date = (d: string, full = false) => new Date(d + "T12:00Z").toLocaleDateString("en-GB",
+  { day:"numeric", month:full ? "long" : "short", year:full ? "numeric" : undefined, timeZone:"Europe/Amsterdam" });
+const dates = issue.regions.flatMap(r => r.events.map(e => ({...e,code:r.code})))
+  .sort((a,b) => a.date.localeCompare(b.date));
+const description = tripIntro(issue);
+---
+<Base title={tripTitle(key)} description={description}>
+  <main class="wrap trips" id="main">
+    <nav><a href="/things-to-do/">← All months</a><a href="/map/">Explore the map →</a></nav>
+    <header>
+      <p class="mono">{key < tripMonth ? "Archive" : key > tripMonth ? "Plan ahead" : "This month"} · The Netherlands</p>
+      <h1>Things to do in <span>{tripName(key)}</span></h1>
+      <p>Pick a province for a day trip or start with a date. Event dates are suggestions from local calendars. Check the organiser’s page for times, language, prices and available tickets.</p>
+      <p class="checked">Published {date(issue.published,true)} · Listings checked {date(issue.checked,true)}</p>
+    </header>
+    {key < tripMonth && <p class="past">This edition has ended. <a href="/things-to-do/">See the latest guides →</a></p>}
+    <div class="layout">
+      <aside>
+        <h2>By province</h2>
+        <ul class="jump">{issue.regions.map(({code}) =>
+          <li><a href={"#" + code}>{province(code)}</a></li>)}</ul>
+        {!!dates.length && <details open>
+          <summary>By date</summary>
+          <ul>{dates.map(event => <li data-date={event.date}>
+            <a href={"#" + event.code}>
+              <time datetime={event.date}>{date(event.date)}</time>{event.place}
+            </a>
+          </li>)}</ul>
+        </details>}
+      </aside>
+      <div class="places">
+        {issue.regions.map(({code,pick,events,calendar},index) =>
+          <article id={code}>
+            <div class="region">
+              <h2 class="mono">{String(index+1).padStart(2,"0")} · {province(code)}</h2>
+              <a href={"/map/?province=" + code} aria-label={province(code) + " on the map"}>Map ↗</a>
+            </div>
+            <h3>{pick.name} <span>· {pick.place}</span></h3>
+            <p>{pick.tip}</p>
+            <div class="links">
+              <a href={pick.url}>{pick.url.includes("staatsbosbeheer.nl") ? "Trail details" : "Plan your visit"} ↗</a>
+              <a href={calendar}>Local calendar ↗</a>
+            </div>
+            {events.slice().reverse().map(event => <div class="event" data-date={event.date}>
+              <time datetime={event.date}>{date(event.date)}</time>
+              <div><a href={event.url}>{event.title} ↗</a><div class="town">{event.place}</div>{event.note && <p class="note">{event.note}</p>}</div>
+            </div>)}
+          </article>)}
+      </div>
+    </div>
+    <footer>
+      <a href="https://www.ns.nl/en/journeyplanner/">Plan a train journey ↗</a>
+      <a href="/things-to-do/">All months</a>
+      {neighbours.map(other => <a href={tripURL(other)}>{tripName(other)} →</a>)}
+    </footer>
+  </main>
+</Base>
+<script>
+  const today = new Intl.DateTimeFormat("sv-SE", {timeZone:"Europe/Amsterdam"}).format(new Date());
+  document.querySelectorAll<HTMLElement>("[data-date]").forEach(el => {
+    if ((el.dataset.date ?? "") >= today) return;
+    if (el.tagName === "LI") el.hidden = true;
+    else {
+      el.classList.add("ended");
+      el.querySelector("time")?.append(" · Past");
+    }
+  });
+  const calendar = document.querySelector("aside details");
+  if (calendar && !calendar.querySelector("li:not([hidden])")) calendar.remove();
+</script>
+<style>
+  .trips { max-width:62rem; padding-block:1.5rem 3.5rem; }
+  nav,footer,.links,.region { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem 1.4rem; font-weight:650; }
+  nav,footer,.region { justify-content:space-between; }
+  nav { padding-bottom:1rem; border-bottom:1px solid var(--line); }
+  header { max-width:47rem; margin:2.2rem 0 1.6rem; }
+  .mono,h1 span { color:var(--route); }
+  h1 { font-size:clamp(2.55rem,6vw,4.7rem); letter-spacing:-.05em; line-height:1.03; margin:.55rem 0 1.1rem; }
+  header p { color:var(--muted); max-width:41rem; }
+  .checked,.town { font-size:.94rem; color:var(--muted); margin-top:.5rem; }
+  .past { border-left:3px solid var(--signal); padding:.75rem; background:var(--surface); margin-bottom:1rem; }
+  .layout { display:grid; grid-template-columns:minmax(16rem,1fr) minmax(0,2.25fr); gap:clamp(2rem,6vw,5rem); }
+  aside { align-self:start; border-top:3px solid var(--signal); padding-top:1.15rem; }
+  aside h2,summary { font-size:1.25rem; font-weight:800; }
+  summary { cursor:pointer; padding-block:.7rem; }
+  ul { margin:.5rem 0 1rem; padding:0; list-style:none; }
+  .jump { display:grid; grid-template-columns: 1fr 1fr; gap:0 .45rem; }
+  li a { display:flex; align-items:center; min-height:44px; font-size:.96rem; font-weight:650; text-decoration:none; }
+  li a:hover { text-decoration:underline; }
+  time { flex:none; font-weight:750; min-width:4.5rem; font-variant-numeric:tabular-nums; color:var(--text); }
+  details,footer { border-top:1px solid var(--line); }
+  details li { border-bottom:1px solid var(--line); }
+  article { border-top:1px solid var(--line); padding-block:1.2rem 2.2rem; overflow-wrap:anywhere; }
+  article:first-child,article:target { padding-top:calc(1.2rem - 2px); border-top:3px solid var(--signal); }
+  h3 { font-size:clamp(1.6rem,3.8vw,2.15rem); margin:.65rem 0; letter-spacing:-.025em; }
+  h3 span { color:var(--muted); font-weight:550; }
+  .links { margin-top:.75rem; }
+  .links,.region { font-size:.98rem; }
+  .event { background:var(--surface); padding:1rem; display:flex; gap:.55rem; margin-top:1rem; line-height:1.35; }
+  .event a { font-weight:700; }
+  .town { margin-top:.28rem; }
+  .note { margin-top:.65rem; font-size:1rem; line-height:1.55; }
+  .ended time { color:var(--muted); }
+  footer { padding-top:1.4rem; }
+  @media(min-width:781px) { aside { position:sticky; top:calc(var(--header-offset) + 1rem); max-height:calc(100dvh - var(--header-offset) - 2rem); overflow:auto; } }
+  @media(max-width:780px) {
+    .layout { display:block; }
+    .jump { grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr)); }
+    aside { margin-bottom:.8rem; }
+    details ul { max-height:12rem; overflow:auto; }
+    .event { flex-wrap:wrap; }
+  }
+</style>

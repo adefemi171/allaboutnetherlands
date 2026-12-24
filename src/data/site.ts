@@ -40,6 +40,7 @@ export const nav = [
 
 /** Pages that are linked from the foot of every page only. */
 export const footerNav = [
+  { href: "/things-to-do/", label: "Things to do" },
   { href: "/newsletter/", label: "Newsletter" },
   { href: "/contact/", label: "Contact" },
 ];

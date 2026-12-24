@@ -1,0 +1,231 @@
+{
+  "editions": [
+    {
+      "month": "2027-01",
+      "published": "2026-12-24",
+      "checked": "2026-12-24",
+      "regions": [
+        {
+          "code": "PV20",
+          "pick": {
+            "name": "University Museum",
+            "place": "Groningen",
+            "tip": "Look for the places where science meets everyday life in the university’s collection. Let everyone pick one object they would want to study.",
+            "url": "https://www.rug.nl/museum/"
+          },
+          "calendar": "https://www.visitgroningen.nl/nl/doen/uitgaan",
+          "events": [
+            {
+              "title": "Wes Anderson: The Archives",
+              "place": "Groningen",
+              "date": "2027-01-03",
+              "url": "https://www.visitgroningen.nl/nl/doen/uitgaan/241787620/wes-anderson-the-archives"
+            }
+          ]
+        },
+        {
+          "code": "PV21",
+          "pick": {
+            "name": "Boom tot bos",
+            "place": "Oranjewoud",
+            "tip": "Walk 3.6 km through the Reigersbos. Scan the trail markers to find out about the trees along the old estate avenues.",
+            "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-boom-tot-bos-oranjewoud"
+          },
+          "calendar": "https://www.friesland.nl/en/plan/evenementen/events",
+          "events": [
+            {
+              "title": "REDBAD: the legendary king",
+              "place": "Leeuwarden",
+              "date": "2027-01-16",
+              "url": "https://www.friesland.nl/en/plan/evenementen/events/1020607810/redbad-the-legendary-king"
+            }
+          ]
+        },
+        {
+          "code": "PV22",
+          "pick": {
+            "name": "Beleef het bos",
+            "place": "Gieten-Borger",
+            "tip": "Follow narrow paths for 5 km through different kinds of woodland on the Hondsrug. Pick up a route leaflet at the start.",
+            "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-beleef-het-bos"
+          },
+          "calendar": "https://www.drenthe.nl/evenementen-activiteiten/activiteiten",
+          "events": [
+            {
+              "title": "Verketend Beeld. De rol van Coevorden in het slavernijverleden",
+              "note": "An exhibition on Coevorden’s role in the history of slavery. Adults pay €9 and children through age 12 enter free.",
+              "place": "Coevorden",
+              "date": "2027-01-23",
+              "url": "https://www.drenthe.nl/evenementen-activiteiten/3847893621/verketend-beeld-de-rol-van-coevorden-in-het-slavernijverleden"
+            }
+          ]
+        },
+        {
+          "code": "PV23",
+          "pick": {
+            "name": "Rijksmuseum Twenthe",
+            "place": "Enschede",
+            "tip": "Compare historical paintings with contemporary work at the city’s art museum. Check which galleries are open before you go.",
+            "url": "https://www.rijksmuseumtwenthe.nl/"
+          },
+          "calendar": "https://www.uitinenschede.nl/agenda",
+          "events": [
+            {
+              "title": "De wind en wij (3+)",
+              "place": "Enschede",
+              "date": "2027-01-10",
+              "url": "https://www.uitinenschede.nl/evenementen/de-wind-en-wij"
+            }
+          ]
+        },
+        {
+          "code": "PV24",
+          "pick": {
+            "name": "Rietzangerpad",
+            "place": "Almere",
+            "tip": "Take a 3 km walk through Kromslootpark. Follow the winding dykes and look for movement among the reeds at the water’s edge.",
+            "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-rietzangerpad"
+          },
+          "calendar": "https://www.visitflevoland.nl/nl/agenda",
+          "events": [
+            {
+              "title": "Tijdelijke expositie: Eibert den Herder",
+              "place": "Schokland",
+              "date": "2027-01-17",
+              "url": "https://www.visitflevoland.nl/nl/agenda/2799499710/tijdelijke-expositie-eibert-den-herder"
+            }
+          ]
+        },
+        {
+          "code": "PV25",
+          "pick": {
+            "name": "De Hoge Veluwe",
+            "place": "Otterlo",
+            "tip": "Choose a park entrance before you travel. Explore the heath and woods by bicycle, or follow a walking trail near the visitor centre. Check park admission separately from museum tickets.",
+            "url": "https://hogeveluwe.nl/en"
+          },
+          "calendar": "https://www.visitnijmegen.com/evenementen",
+          "events": [
+            {
+              "title": "Childhood in the 17th century at Wijchen Castle",
+              "place": "Wijchen",
+              "date": "2027-01-24",
+              "url": "https://www.visitnijmegen.com/evenementen/2189338673/kind-zijn-in-de-17e-eeuw-familietentoonstelling-in-museum-kasteel-wijchen"
+            }
+          ]
+        },
+        {
+          "code": "PV26",
+          "pick": {
+            "name": "Museum Speelklok",
+            "place": "Utrecht",
+            "tip": "Join a demonstration to hear how mechanical instruments play themselves. Compare a small music box with a full-size street organ.",
+            "url": "https://www.museumspeelklok.nl/en/"
+          },
+          "calendar": "https://www.visitutrechtregion.com/en/events",
+          "events": [
+            {
+              "title": "Guided tour of the Dom Tower",
+              "place": "Utrecht",
+              "date": "2027-01-10",
+              "url": "https://www.visitutrechtregion.com/en/events/4181776744/guided-tour-of-the-dom-tower"
+            }
+          ]
+        },
+        {
+          "code": "PV27",
+          "pick": {
+            "name": "Rijksmuseum",
+            "place": "Amsterdam",
+            "tip": "Pick one gallery or artist before you arrive. For a first visit, follow the Gallery of Honour towards Rembrandt’s Night Watch.",
+            "url": "https://www.rijksmuseum.nl/en"
+          },
+          "calendar": "https://www.visitgooivecht.nl/nl/uitagenda",
+          "events": [
+            {
+              "title": "The life and work of architect Willem Marinus Dudok",
+              "place": "Hilversum",
+              "date": "2027-01-17",
+              "url": "https://www.visitgooivecht.nl/nl/uitagenda/3910860822/het-leven-en-werk-van-dudok"
+            }
+          ]
+        },
+        {
+          "code": "PV28",
+          "pick": {
+            "name": "Haagse Bos",
+            "place": "The Hague",
+            "tip": "Walk 4 km through woodland close to the city centre. Look up for squirrels and see if you can spot the city skyline through the trees.",
+            "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-haagse-bos"
+          },
+          "calendar": "https://www.visitleiden.nl/en/event-calendar",
+          "events": [
+            {
+              "title": "Visit the Young Rembrandt Studio",
+              "note": "Adults pay €2.50. The €10 family ticket covers two adults and up to four children.",
+              "place": "Leiden",
+              "date": "2027-01-09",
+              "url": "https://www.visitleiden.nl/en/event-calendar/2684463483/visit-the-young-rembrandt-studio-for-free"
+            }
+          ]
+        },
+        {
+          "code": "PV29",
+          "pick": {
+            "name": "Watersnoodmuseum",
+            "place": "Ouwerkerk",
+            "tip": "Hear survivors’ accounts of the 1953 flood inside the concrete caissons used to close the dyke breach. Allow time for the story of how Zeeland rebuilt.",
+            "url": "https://watersnoodmuseum.nl/en"
+          },
+          "calendar": "https://www.zeeuwseconcertzaal.nl/agenda/totaal-overzicht.html",
+          "events": [
+            {
+              "title": "Polish Creativity in the Netherlands",
+              "note": "Free concert in Polish at 13:00. Register in advance.",
+              "place": "Middelburg",
+              "date": "2027-01-17",
+              "url": "https://www.zeeuwseconcertzaal.nl/agenda/maandoverzicht/1/2027/1245/polish-creativity-in-the-netherlands.html"
+            }
+          ]
+        },
+        {
+          "code": "PV30",
+          "pick": {
+            "name": "Historic Mastbos walk",
+            "place": "Breda",
+            "tip": "Follow the purple castle markers for 9.3 km through the forest. The straight paths trace parts of a woodland expansion planned in 1621.",
+            "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-historische-route-mastbos"
+          },
+          "calendar": "https://www.visitbrabant.com/en/events",
+          "events": [
+            {
+              "title": "Stefan Bleekrode at Museum De Wieger",
+              "place": "Deurne",
+              "date": "2027-01-23",
+              "url": "https://www.visitbrabant.com/en/events/807608293/tentoon-setting-stefan-bleekrode-in-de-ateliers-van-de-wieger"
+            }
+          ]
+        },
+        {
+          "code": "PV31",
+          "pick": {
+            "name": "Natural History Museum",
+            "place": "Maastricht",
+            "tip": "Meet Bèr the mosasaur and discover what lived here when the land was under a tropical sea. A good rainy-day outing for fossil fans.",
+            "url": "https://www.nhmmaastricht.nl/"
+          },
+          "calendar": "https://www.visitmaastricht.com/en/agenda",
+          "events": [
+            {
+              "title": "Cooking from the fridge",
+              "place": "Maastricht",
+              "date": "2027-01-10",
+              "url": "https://www.visitmaastricht.com/en/agenda/3818411931/cooking-from-the-fridge"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "current": "2026-12"
+}

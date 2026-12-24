@@ -19,6 +19,8 @@ sources:
     url: "https://www.ns.nl/en/journeyplanner/"
 ---
 
+[Browse all monthly guides and plan your next trip →](/things-to-do/)
+
 ## Pick a day
 
 On Dutch opening calendars, **Eerste Kerstdag** means 25 December and **Tweede Kerstdag** means 26 December. Check both days separately. A museum that closes on Christmas Day may open the next morning.

@@ -1,0 +1,290 @@
+[
+  {
+    "code": "PV20",
+    "calendar": "https://www.visitgroningen.nl/nl/doen/uitgaan",
+    "picks": [
+      {
+        "name": "University Museum",
+        "place": "Groningen",
+        "tip": "Look for the places where science meets everyday life in the university’s collection. Let everyone pick one object they would want to study.",
+        "url": "https://www.rug.nl/museum/"
+      },
+      {
+        "name": "Forum rooftop",
+        "place": "Groningen",
+        "tip": "Take the lift to the tenth floor for a free view over the city. Arrive in daylight to spot the Martinitoren from above.",
+        "url": "https://forum.nl/en/info/forum/rooftop-terrace"
+      },
+      {
+        "name": "Natuurpad",
+        "place": "Lauwersmeer",
+        "tip": "Try this 1.5 km family walk for a little of everything around the lake, from young woodland to reed beds and dykes.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-natuurpad"
+      }
+    ]
+  },
+  {
+    "code": "PV21",
+    "calendar": "https://www.friesland.nl/en/plan/evenementen/events",
+    "picks": [
+      {
+        "name": "Eise Eisinga Planetarium",
+        "place": "Franeker",
+        "tip": "Watch the planets move across the ceiling of a former wool comb maker’s home. Look for the machinery that powers the model.",
+        "url": "https://www.eisinga-planetarium.nl/en/"
+      },
+      {
+        "name": "Boom tot bos",
+        "place": "Oranjewoud",
+        "tip": "Walk 3.6 km through the Reigersbos. Scan the trail markers to find out about the trees along the old estate avenues.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-boom-tot-bos-oranjewoud"
+      },
+      {
+        "name": "Fries Museum",
+        "place": "Leeuwarden",
+        "tip": "Start with the stories behind the objects from Friesland, then pick a temporary exhibition to explore. Check the family programme if you have children with you.",
+        "url": "https://www.friesmuseum.nl/en"
+      }
+    ]
+  },
+  {
+    "code": "PV22",
+    "calendar": "https://www.drenthe.nl/evenementen-activiteiten/activiteiten",
+    "picks": [
+      {
+        "name": "Drents Museum",
+        "place": "Assen",
+        "tip": "Explore the archaeology galleries for a glimpse of life in Drenthe long before the modern towns appeared. Check the programme for family activities.",
+        "url": "https://drentsmuseum.nl/en"
+      },
+      {
+        "name": "WILDLANDS",
+        "place": "Emmen",
+        "tip": "Pick one habitat to explore first. If you have young children, plan breaks between the jungle, savannah and polar areas.",
+        "url": "https://www.wildlands.nl/"
+      },
+      {
+        "name": "Beleef het bos",
+        "place": "Gieten-Borger",
+        "tip": "Follow narrow paths for 5 km through different kinds of woodland on the Hondsrug. Pick up a route leaflet at the start.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-beleef-het-bos"
+      }
+    ]
+  },
+  {
+    "code": "PV23",
+    "calendar": "https://www.uitinenschede.nl/agenda",
+    "picks": [
+      {
+        "name": "Rijksmuseum Twenthe",
+        "place": "Enschede",
+        "tip": "Compare historical paintings with contemporary work at the city’s art museum. Check which galleries are open before you go.",
+        "url": "https://www.rijksmuseumtwenthe.nl/"
+      },
+      {
+        "name": "Museum de Fundatie",
+        "place": "Zwolle",
+        "tip": "Look for the cloud-shaped roof above the old courthouse. Start with the changing art exhibitions and leave time for a walk through the old centre.",
+        "url": "https://museumdefundatie.nl/nl/bezoek-het-museum/zwolle"
+      },
+      {
+        "name": "Holterberg",
+        "place": "Sallandse Heuvelrug",
+        "tip": "Walk 4 km through woodland and across the heath. Stop at the Holterberg viewpoint to see how far the hills stretch.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-holterberg"
+      }
+    ]
+  },
+  {
+    "code": "PV24",
+    "calendar": "https://www.visitflevoland.nl/nl/agenda",
+    "picks": [
+      {
+        "name": "Natuurpark Lelystad",
+        "place": "Lelystad",
+        "tip": "Bring binoculars and follow the paths between the enclosures. Look out for European bison, red deer and Exmoor ponies along the way.",
+        "url": "https://www.flevo-landschap.nl/gebied/natuurpark-lelystad"
+      },
+      {
+        "name": "Rietzangerpad",
+        "place": "Almere",
+        "tip": "Take a 3 km walk through Kromslootpark. Follow the winding dykes and look for movement among the reeds at the water’s edge.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-rietzangerpad"
+      },
+      {
+        "name": "Museum Batavialand",
+        "place": "Lelystad",
+        "tip": "Start at the shipyard to see how wooden ships are built, then visit the galleries to explore the history of the land beneath your feet.",
+        "url": "https://www.batavialand.nl/en/"
+      }
+    ]
+  },
+  {
+    "code": "PV25",
+    "calendar": "https://www.visitnijmegen.com/evenementen",
+    "picks": [
+      {
+        "name": "Schenkenshul",
+        "place": "Hoenderloo",
+        "tip": "Set aside a morning for an 8.6 km walk through the woods and heath of the Veluwe. Look for a lunch stop near the holiday parks along the route.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-schenkenshul"
+      },
+      {
+        "name": "Paleis Het Loo",
+        "place": "Apeldoorn",
+        "tip": "Visit the royal apartments and compare the formal rooms with the working stables. Check which parts of the gardens are open on your date.",
+        "url": "https://paleishetloo.nl/en"
+      },
+      {
+        "name": "De Hoge Veluwe",
+        "place": "Otterlo",
+        "tip": "Choose a park entrance before you travel. Explore the heath and woods by bicycle, or follow a walking trail near the visitor centre. Check park admission separately from museum tickets.",
+        "url": "https://hogeveluwe.nl/en"
+      }
+    ]
+  },
+  {
+    "code": "PV26",
+    "calendar": "https://www.visitutrechtregion.com/en/events",
+    "picks": [
+      {
+        "name": "Museum Speelklok",
+        "place": "Utrecht",
+        "tip": "Join a demonstration to hear how mechanical instruments play themselves. Compare a small music box with a full-size street organ.",
+        "url": "https://www.museumspeelklok.nl/en/"
+      },
+      {
+        "name": "Railway Museum",
+        "place": "Utrecht",
+        "tip": "Step inside the old Maliebaan station to explore Dutch railway history. Check connections to Utrecht Maliebaan for a train right to the entrance.",
+        "url": "https://www.spoorwegmuseum.nl/en/"
+      },
+      {
+        "name": "Stulp",
+        "place": "Lage Vuursche",
+        "tip": "Follow the white markers from Drakenstein recreation area for 3.1 km around the castle grounds and past ancient burial mounds.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-stulp"
+      }
+    ]
+  },
+  {
+    "code": "PV27",
+    "calendar": "https://www.visitgooivecht.nl/nl/uitagenda",
+    "picks": [
+      {
+        "name": "NEMO Science Museum",
+        "place": "Amsterdam",
+        "tip": "Try the hands-on experiments together. Give everyone a turn to predict what will happen before testing an idea. Check the demonstration times on arrival.",
+        "url": "https://www.nemosciencemuseum.nl/en"
+      },
+      {
+        "name": "Rijksmuseum",
+        "place": "Amsterdam",
+        "tip": "Pick one gallery or artist before you arrive. For a first visit, follow the Gallery of Honour towards Rembrandt’s Night Watch.",
+        "url": "https://www.rijksmuseum.nl/en"
+      },
+      {
+        "name": "Dunes and village walk",
+        "place": "Schoorl",
+        "tip": "Follow the yellow signs from the visitor centre through dunes and village streets. The 4.4 km family route ends with a short stretch alongside the road.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-familieroute-schoorlse-duinen"
+      }
+    ]
+  },
+  {
+    "code": "PV28",
+    "calendar": "https://www.visitleiden.nl/en/event-calendar",
+    "picks": [
+      {
+        "name": "Naturalis",
+        "place": "Leiden",
+        "tip": "Head for the dinosaur skeletons, then look for fossils that tell the story of life in the Netherlands. Check the museum calendar for live demonstrations.",
+        "url": "https://www.naturalis.nl/en"
+      },
+      {
+        "name": "Maritime Museum",
+        "place": "Rotterdam",
+        "tip": "Start inside with the stories of people who work at sea. Leave time to see the historic vessels in the museum harbour and check which ones you can board.",
+        "url": "https://maritiemmuseum.nl/en"
+      },
+      {
+        "name": "Haagse Bos",
+        "place": "The Hague",
+        "tip": "Walk 4 km through woodland close to the city centre. Look up for squirrels and see if you can spot the city skyline through the trees.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-haagse-bos"
+      }
+    ]
+  },
+  {
+    "code": "PV29",
+    "calendar": "https://www.zeeuwseconcertzaal.nl/agenda/totaal-overzicht.html",
+    "picks": [
+      {
+        "name": "Watersnoodmuseum",
+        "place": "Ouwerkerk",
+        "tip": "Hear survivors’ accounts of the 1953 flood inside the concrete caissons used to close the dyke breach. Allow time for the story of how Zeeland rebuilt.",
+        "url": "https://watersnoodmuseum.nl/en"
+      },
+      {
+        "name": "Family trail",
+        "place": "Westerschouwen",
+        "tip": "Walk the surfaced dune path for 8 km or take the 3 km shortcut with younger children. Allow for slopes and stretches of windblown sand.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-familiepad-westerschouwen"
+      },
+      {
+        "name": "Veerse Bos",
+        "place": "Veere",
+        "tip": "Follow the 5.7 km ranger trail between creeks, reeds and old woodland. Choose shoes that can handle damp ground.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/boswachterspad-veerse-bos"
+      }
+    ]
+  },
+  {
+    "code": "PV30",
+    "calendar": "https://www.visitbrabant.com/en/events",
+    "picks": [
+      {
+        "name": "Philips Museum",
+        "place": "Eindhoven",
+        "tip": "Visit the former light bulb factory and trace the path from early lamps to electronics. Look out for familiar devices from home.",
+        "url": "https://www.philips.nl/philips-museum"
+      },
+      {
+        "name": "Historic Mastbos walk",
+        "place": "Breda",
+        "tip": "Follow the purple castle markers for 9.3 km through the forest. The straight paths trace parts of a woodland expansion planned in 1621.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-historische-route-mastbos"
+      },
+      {
+        "name": "Efteling",
+        "place": "Kaatsheuvel",
+        "tip": "Start with the Fairytale Forest for a gentler visit. Check the ride maintenance calendar and the price for your chosen day before buying tickets.",
+        "url": "https://www.efteling.com/en"
+      }
+    ]
+  },
+  {
+    "code": "PV31",
+    "calendar": "https://www.visitmaastricht.com/en/agenda",
+    "picks": [
+      {
+        "name": "Brandwandeling",
+        "place": "De Meinweg",
+        "tip": "Follow the black symbols over heath and through woodland on this 3.5 km trail. Look for signs of regrowth after the 2020 fire.",
+        "url": "https://www.staatsbosbeheer.nl/uit-in-de-natuur/wandelroute-brandwandeling"
+      },
+      {
+        "name": "Bonnefanten",
+        "place": "Maastricht",
+        "tip": "Walk along the Maas to the museum with the rocket-shaped tower. Compare its old masters with the contemporary collection.",
+        "url": "https://www.bonnefanten.nl/en"
+      },
+      {
+        "name": "Natural History Museum",
+        "place": "Maastricht",
+        "tip": "Meet Bèr the mosasaur and discover what lived here when the land was under a tropical sea. A good rainy-day outing for fossil fans.",
+        "url": "https://www.nhmmaastricht.nl/"
+      }
+    ]
+  }
+]

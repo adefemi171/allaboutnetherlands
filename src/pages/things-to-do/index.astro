@@ -1,0 +1,45 @@
+---
+import Base from "../../layouts/Base.astro";
+import Canal from "../../components/Canal.astro";
+import { tripMonth, tripMonths, tripName, tripURL, tripEditions, tripIntro } from "../../data/trips";
+
+const months = [tripMonth, ...tripMonths.filter(m => m !== tripMonth)].filter(m => tripMonths.includes(m));
+---
+<Base title="Things to do in the Netherlands by month" description="Browse a day trip for every Dutch province each month, with dated events, walks, museums and links to local calendars.">
+  <main class="wrap outings" id="main">
+    <header>
+      <div>
+        <p class="mono">The Netherlands · 12 provinces</p>
+        <h1>Things to do <span>by month</span></h1>
+        <p>Find a day out in every province. We publish next month’s guide on the 24th and check the current month’s listings each week.</p>
+      </div>
+      <div class="art"><Canal /></div>
+    </header>
+    <div class="months">
+      {months.map(key => {
+        const issue = tripEditions.find(e => e.month === key);
+        return <a class:list={["edition", {current: key === tripMonth}]} href={tripURL(key)}>
+          <div class="mono">{key === tripMonth ? "This month" : key > tripMonth ? "Plan ahead" : "Archive"}</div>
+          <h2>{tripName(key)} <span aria-hidden="true">→</span></h2>
+          <p>{issue ? tripIntro(issue) : "Skate among historic trains, see the lights along Amsterdam’s canals or visit a Christmas market inside a cave."}</p>
+        </a>;
+      })}
+    </div>
+    <footer><a href="/whats-new/">What’s new for expats →</a><a href="/map/">Explore the map →</a></footer>
+  </main>
+</Base>
+<style>
+  .outings { max-width: 62rem; padding-block: 2rem 4rem; }
+  header { display:grid; grid-template-columns: minmax(0,1.7fr) minmax(10rem,1fr); align-items:center; gap:1.75rem; }
+  .mono,h1 span { color:var(--route); }
+  h1 { font-size:clamp(2.6rem,6.6vw,5.25rem); letter-spacing:-.05em; line-height:1; margin:.8rem 0 1.2rem; }
+  h1 span { display:block; }
+  p { color:var(--muted); max-width:36rem; }
+  .months { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:1rem; margin-block:2rem; }
+  .edition { background:var(--surface); padding:1.45rem; border-block-start:4px solid var(--line); text-decoration:none; }
+  .current { border-color:var(--signal); }
+  h2 { font-size:clamp(1.7rem,3vw,2.2rem); margin:.4rem 0 .75rem; color:var(--text); }
+  .edition:hover h2 { text-decoration:underline; }
+  footer { display:flex; flex-wrap:wrap; gap:.9rem 2rem; }
+  @media(max-width:620px) { header { display:block; } .art { display:none; } }
+</style>

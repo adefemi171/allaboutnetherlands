@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import Route from "../../components/Route.astro";
 import Canal from "../../components/Canal.astro";
 import Base from "../../layouts/Base.astro";
+import { tripEditions, tripTitle, tripURL } from "../../data/trips";
 
 const guides = await getCollection("guides");
 const supplemental = guides.filter((guide) => guide.data.supplemental).sort((a,b) => a.data.order - b.data.order);
@@ -28,6 +29,8 @@ const steps = guides.length - supplemental.length;
     <section id="topics" class="guides__topics" aria-labelledby="topics-title">
       <h2 id="topics-title">More topics</h2>
       <ul class="guides__related">
+        <li><a href="/things-to-do/">Things to do by month →</a></li>
+        {tripEditions.slice(-2).reverse().map(({ month }) => <li><a href={tripURL(month)}>{tripTitle(month)}</a></li>)}
         {supplemental.map((guide) => <li><a href={`/guides/${guide.id}/`}>{guide.data.title}</a></li>)}
       </ul>
     </section>
