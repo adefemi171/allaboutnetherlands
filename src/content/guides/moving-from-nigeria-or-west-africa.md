@@ -4,7 +4,7 @@ summary: "Prepare your documents, find the right residence route, invite family 
 stage: plan
 order: 10
 supplemental: true
-updated: 2026-11-24
+updated: 2026-12-28
 keyFacts:
   - label: "Moving for work, study or family"
     value: "Check your IND residence route and whether you need an MVV before booking travel"
@@ -29,7 +29,7 @@ sources:
 
 If you’re moving for work, university or to join family, start with the [Netherlands moving checklist](/guides/move-to-the-netherlands/). This guide covers steps that often depend on where you live, which passport you hold and where your documents were issued.
 
-Travelling over Christmas? The [December 2026 guide](/guides/december-2026/#christmas-and-new-year) covers the Lagos consulate’s holiday closures and Dutch public holidays.
+The [Dutch consulate-general in Lagos](https://www.netherlandsworldwide.nl/contact/embassies-consulates-general/nigeria/consulate-general-lagos) is closed from **24 December 2026 through 1 January 2027**, inclusive. If your IND approval letter says to apply in Nigeria, you have three months from receipt of the letter to [apply for your MVV sticker](https://www.netherlandsworldwide.nl/visa-the-netherlands/mvv-long-stay/apply-nigeria). Confirm your appointment before booking travel. See the [December guide](/guides/december-2026/#christmas-and-new-year) for Dutch holiday dates.
 
 ## Before you travel
 

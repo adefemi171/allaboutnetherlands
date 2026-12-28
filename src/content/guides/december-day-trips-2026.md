@@ -4,12 +4,12 @@ summary: "Find a winter day trip in every Dutch province, with Christmas opening
 stage: settle
 order: 16
 supplemental: true
-updated: 2026-12-24
+updated: 2026-12-28
 keyFacts:
-  - label: "Open on 25 and 26 December"
-    value: "Utrecht from 10:00, Middelburg from 11:00 and Leiden from noon. All three close at 17:00."
+  - label: "Free family workshop"
+    value: "Play with light at DIEP in Emmen through 10 January. No reservation needed."
   - label: "Free outings"
-    value: "See Groningen from the Forum roof or walk past Amsterdam’s light installations."
+    value: "See Groningen from the Forum roof or follow the lights in Leeuwarden and Amsterdam."
   - label: "Travelling on 31 December"
     value: "Most NS trains stop running by 20:00. Plan your return first."
 sources:
@@ -23,12 +23,10 @@ sources:
 
 ## Pick a day
 
-On Dutch opening calendars, **Eerste Kerstdag** means 25 December and **Tweede Kerstdag** means 26 December. Check both days separately. A museum that closes on Christmas Day may open the next morning.
-
-- **25 December** · Skate between trains in [Utrecht](#utrecht), on the Nieuwe Rijn in [Leiden](#leiden) or in the market square in [Middelburg](#middelburg). Bring gloves.
-- **26–30 December** · Visit the underground market in [Valkenburg](#valkenburg). For a quieter afternoon indoors, try [Leeuwarden](#leeuwarden) on Boxing Day. On the 27th, stay for the palace lights in [Apeldoorn](#apeldoorn).
+- **28–30 December** · Catch the final days of the underground market in [Valkenburg](#valkenburg) or walk through the illuminated streets of [Leeuwarden](#leeuwarden).
 - **31 December** · Choose somewhere close to home. [NS ends most services by 20:00](https://www.ns.nl/en/travel/messages/changed-timetable-for-the-christmas-holidays-and-new-year). Trains between Schiphol and Amsterdam Centraal run until 22:00. A limited night service starts at 00:40.
-- **After New Year** · If you miss the school holidays, the [Amsterdam lights](#amsterdam) run through 17 January and [Winter Efteling](#kaatsheuvel) through 31 January 2027.
+- **2–3 January** · Try a free light workshop in [Emmen](#emmen) or visit the palace in [Apeldoorn](#apeldoorn) before it closes at 19:00.
+- **Later in January** · The [Amsterdam lights](#amsterdam) run through 17 January and [Winter Efteling](#kaatsheuvel) through 31 January 2027.
 
 Opening hours below are local. Check the venue for available tickets and look up the **return journey** in the [NS planner](https://www.ns.nl/en/journeyplanner/) before booking.
 
@@ -46,11 +44,15 @@ Head to the tenth floor of the Forum for a free view over the city from 45 metre
 
 Spend a wet afternoon exploring Frisian art and history. Admission is €17.50 for adults and free for children through age 17. The museum opens Tuesday to Sunday from 11:00 to 17:00, including **26 December**. It closes on 25 December and 1 January. [Museum hours and prices](https://www.friesmuseum.nl/en/visit/opening-hours-and-entrance-fees)
 
+**Decemberlicht** is a free evening walk through the city. Follow the [Decemberlicht route](https://www.friesland.nl/nl/plannen/evenementen/agenda/3168074253/decemberlicht) to see short films and Frisian poems projected onto buildings in the old centre. The lights are on every evening from **17:00 to 22:00 through 3 January 2027**.
+
 ### Emmen
 
 **WILDnights · [Drenthe on the map](/map/?province=PV22)**
 
 See giant projections and a fountain show after dark at WILDLANDS. Aim for **26–30 December**, between 16:00 and 21:00. The evening programme runs through 3 January, skips Christmas Day and takes a break over New Year. Tickets cost €20 online or €21 at the gate. [Programme and tickets](https://www.wildlands.nl/wildnights)
+
+**Free family workshop at DIEP.** Drop into the Biochron at Hoofdstraat 22 to play with shadows, look through a kaleidoscope or make a drawing glow under blacklight. All ages are welcome and you can walk in without a reservation. The workshop runs **Tuesday to Sunday, 13:00–17:00 through 10 January 2027**. [Workshop details](https://www.diepemmen.nl/activiteiten/maakplaats-speel-zelf-met-licht) · [Dates and hours](https://www.drenthe.nl/evenementen-activiteiten/4022524836/de-maakplaats-speel-zelf-met-licht)
 
 ## East and Flevoland
 
@@ -71,6 +73,12 @@ Board the Batavia, visit the shipyard and check the day’s craft demonstrations
 **Paleis Het Loo · [Gelderland on the map](/map/?province=PV25)**
 
 Visit the royal dining rooms in daylight, then follow the illuminated avenue between the palace and the stables. The palace stays open until **19:00 on 27 December and 2–3 January**. A family ticket costs €53 for two adults and up to four children. Individual tickets are €21 for adults and €9.50 for ages 4–17. [Winter Palace](https://paleishetloo.nl/en/visit/program/winter-palace) · [Ticket prices](https://paleishetloo.nl/en/visit/tickets)
+
+### Wijchen
+
+**Museum Kasteel Wijchen · [Gelderland on the map](/map/?province=PV25)**
+
+Planning a visit in January? The [family exhibition](/things-to-do/2027-01/#PV25) explores childhood in the 17th century. A [€26 family ticket](https://www.museumwijchen.nl/toegangsprijzen/) covers two adults with one or two children aged 4–14, or one adult with three children aged 4–14. Children under four enter free.
 
 ## Utrecht and the west
 
@@ -120,4 +128,4 @@ Online adult tickets for the cave cost €9 Monday to Thursday or €11 Friday t
 
 ## More for December
 
-Check [December holiday dates and year-end deadlines](/guides/december-2026/) or see [what’s new for international residents](/whats-new/2026-12/).
+[Plan a January day trip in any province](/things-to-do/2027-01/) or check [December holiday dates and year-end deadlines](/guides/december-2026/) or see [what’s new for international residents](/whats-new/2026-12/).

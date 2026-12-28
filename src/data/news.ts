@@ -25,7 +25,7 @@ export const monthURL = (key: string) => `/whats-new/${key}/`;
 export const briefURL = (note: typeof briefs[number]) => monthURL(note.month) + "#" + note.id;
 
 const summaries: Record<string, string> = {
-  "2026-12": "Plan a winter day trip in any province, check salary and rent changes, and keep track of year-end insurance and consulate deadlines.",
+  "2026-12": "Claim 2025 allowances by 31 December, compare agency pay and benefits, and check who can get childcare allowance in January.",
   "2026-11": "NS postponed a fare increase. Families preparing for 2027 also need to check the new asset limits for benefits.",
 };
 

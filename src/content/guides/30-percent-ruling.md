@@ -3,7 +3,7 @@ title: "The 30% ruling (expat scheme)"
 summary: "What the 30% ruling is in 2026, who qualifies, how to apply with your employer, how long it lasts, what changes in 2027 and what happens when you change jobs."
 stage: settle
 order: 8
-updated: 2026-11-15
+updated: 2026-12-28
 keyFacts:
   - label: "Official name"
     value: "Expat scheme (expatregeling)"
@@ -14,8 +14,10 @@ keyFacts:
   - label: "Duration"
     value: "Up to 5 years"
   - label: "From 1 January 2027"
-    value: "27% instead of 30% for most people"
+    value: "Up to 27% if you first used the scheme in 2024 or later"
 sources:
+  - title: "Business.gov.nl — 2027 salary thresholds and transitional rules"
+    url: "https://business.gov.nl/amendments/30-percent-ruling-compensation-down-to-27-percent/"
   - title: "Belastingdienst: Coming to work in the Netherlands, expat scheme (30% facility)"
     url: "https://www.belastingdienst.nl/wps/wcm/connect/en/individuals/content/coming-to-work-in-the-netherlands-30-percent-facility"
   - title: "Belastingdienst: Decision, validity and review of the conditions"
@@ -44,10 +46,6 @@ sources:
     url: "https://zoek.officielebekendmakingen.nl/kst-36602-41.html"
   - title: "Staatscourant 2026, 29611: maximum pay under the Wet normering topinkomens for 2027"
     url: "https://zoek.officielebekendmakingen.nl/stcrt-2026-29611.html"
-needsCheck:
-  - "The final 2027 salary requirements were not published on 15 November 2026. The Belastingdienst handbook of October 2026 gives €51,899 and €39,450 and says these will be indexed once more. No 2027 amounts were on the Belastingdienst web pages or in article 10eb of the decree."
-  - "The 2027 cap of €73,710 is our own sum: 27% of the 2027 pay maximum of €273,000, as the 2027 text of article 31a of the Wage Tax Act prescribes. The Belastingdienst had not published a 2027 cap. Whether people who started before 2024 keep a cap based on 30% was not found."
-  - "The decree (Uitvoeringsbesluit loonbelasting 1965) on wetten.overheid.nl was not yet updated for 2027 on 15 November 2026. Article 10ea still shows steps of 30%, 20% and 10%, and article 10eb has no higher requirement. The 27% is in the Act, which ranks above the decree. The higher requirement and the rule for people who started in 2024 come from the Belastingdienst handbook and the government's note to parliament."
 ---
 
 This guide is for employees who were recruited from abroad to work in the Netherlands. The 30% ruling lets your employer pay part of your salary tax-free. The tax office (*Belastingdienst*) now calls it the expat scheme (*expatregeling*), but most people still say 30% ruling.
@@ -102,21 +100,17 @@ The ruling ends at the end of the pay period after your last working day.
 
 ## What changes in 2027
 
-From 1 January 2027 the maximum goes from 30% to 27%, and the salary requirement goes up for newer arrivals. What applies to you depends on when you first used the ruling.
+Check when your employer first applied the ruling to your pay. From **1 January 2027**, that date determines both your maximum tax-free share and which salary threshold applies. Use your annual taxable pay **excluding the tax-free allowance**.
 
-| You first used the ruling | 2025 and 2026 | From 2027 |
+| First use | Maximum share | Taxable pay must exceed |
 | --- | --- | --- |
-| In 2023 or earlier | 30% | 30%, current salary requirement |
-| In 2024 | 30% | 27%, current salary requirement |
-| In 2025 or later | 30% | 27%, higher salary requirement |
+| Before 2024 | 30% | €49,262 |
+| In 2024 | 27% | €49,262 |
+| In 2025 or later | 27% | €53,887 |
 
-You are in the 2024 row if your employer applied the ruling for you no later than the last pay period of 2024. You then keep the current salary requirement for as long as your ruling runs.
+**Under 30 with a Dutch master’s degree or a foreign equivalent?** Your taxable pay must exceed **€37,446** if you qualify for the pre-2025 transitional rules, or **€40,961** if you first used the scheme in 2025 or later. The salary exemptions for qualifying researchers and doctors in specialist training still apply.
 
-The 27% is in the law. The text of the Wage Tax Act (*Wet op de loonbelasting 1964*) that applies from 1 January 2027 says 27% where it now says 30%.
-
-**The higher salary requirement.** It was set at €50,436 at 2024 prices, or €38,338 if you are under 30 with a master's degree. The current requirement was €46,107 and €35,048 in 2024. All amounts are adjusted for inflation each year. In October 2026 the Belastingdienst gave €51,899 and €39,450 for the higher requirement from 1 January 2027, and said these will be adjusted once more. So the final 2027 amounts will be higher. They were not yet published on 15 November 2026. Check the [Belastingdienst page](https://www.belastingdienst.nl/wps/wcm/connect/en/individuals/content/coming-to-work-in-the-netherlands-30-percent-facility) for them.
-
-**The cap.** The cap is tied to the maximum pay for top officials. That maximum goes from €262,000 in 2026 to €273,000 in 2027. From 2027 the law caps the allowance at 27% of it, which comes to €73,710 a year. The Belastingdienst had not yet published the 2027 cap on 15 November 2026.
+For example, if you first used the scheme in 2024, your maximum falls to 27% but you keep the lower transitional salary threshold. Ask payroll to check your start date, taxable pay and the annual cap before estimating your take-home pay. [See the 2027 rules on Business.gov.nl](https://business.gov.nl/amendments/30-percent-ruling-compensation-down-to-27-percent/).
 
 ## Changing jobs
 

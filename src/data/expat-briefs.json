@@ -1,25 +1,111 @@
 [
   {
     "month": "2026-12",
+    "id": "claim-2025-benefits",
+    "topic": "Money & work",
+    "title": "Still owed a 2025 allowance? Apply by 31 December",
+    "body": "You can usually claim healthcare allowance, rent allowance or the child-related budget for 2025 until 31 December 2026. An income tax filing extension for you or your benefits partner can give you more time. For rent allowance, a co-resident’s extension can also count.",
+    "action": "Sign in to Mijn toeslagen and check 2025. For childcare allowance, apply within three months of becoming eligible to avoid missing payments.",
+    "date": "2026-12-31",
+    "when": "Standard deadline for 2025 allowances",
+    "guide": "december-2026",
+    "sources": [
+      [
+        "Dienst Toeslagen deadlines (Dutch)",
+        "https://www.belastingdienst.nl/wps/wcm/connect/nl/toeslagen/content/tot-wanneer-kan-ik-toeslag-aanvragen"
+      ]
+    ]
+  },
+  {
+    "month": "2026-12",
+    "id": "agency-workers",
+    "topic": "Money & work",
+    "title": "Agency workers can compare more than hourly pay",
+    "body": "From 31 December 2026, temporary agency workers must receive employment terms at least equivalent to those of staff doing comparable work at the host company. This includes pension, paid leave and travel expenses. A collective agreement can allow a different mix if the overall package is worth at least as much.",
+    "action": "Ask your agency for a written comparison. Check pension contributions, holiday hours and travel reimbursements alongside your payslip.",
+    "date": "2026-12-31",
+    "when": "New rules for agency workers",
+    "sources": [
+      [
+        "Dutch government announcement (Dutch)",
+        "https://www.rijksoverheid.nl/actueel/nieuws/2026/12/22/gelijkwaardige-arbeidsvoorwaarden-voor-uitzendkrachten"
+      ]
+    ]
+  },
+  {
+    "month": "2026-12",
+    "id": "new-year-fireworks",
+    "topic": "Local life",
+    "title": "What can you set off on New Year’s Eve?",
+    "body": "The nationwide consumer fireworks ban is in force. You cannot buy, keep or set off rockets, bangers or firework cakes. Small category F1 items such as sparklers are still allowed under national rules.",
+    "action": "Check the category on the packaging and your municipality’s rules. Look for an authorised local display if you want to see larger fireworks.",
+    "date": "2026-12-31",
+    "when": "New Year’s Eve fireworks rules",
+    "guide": "december-2026",
+    "sources": [
+      [
+        "Government.nl fireworks rules",
+        "https://www.government.nl/themes/justice-security-and-defence/crime-and-crime-prevention/rules-on-setting-off-fireworks"
+      ]
+    ]
+  },
+  {
+    "month": "2026-12",
+    "id": "researcher-childcare",
+    "topic": "Health & family",
+    "title": "Childcare allowance opens up to more PhD candidates",
+    "body": "From 1 January 2027, PhD candidates and trainee technological designers at a university, university of applied sciences or academic hospital may qualify with or without a scholarship or university employment contract. The usual childcare allowance conditions still apply.",
+    "action": "Apply by phone on 0800 0543 in the Netherlands or +31 555 385 385 from abroad. The line is closed on 1 January. This application is unavailable in Mijn toeslagen.",
+    "date": "2027-01-01",
+    "when": "Childcare allowance for researchers",
+    "sources": [
+      [
+        "Who qualifies (Dutch)",
+        "https://www.belastingdienst.nl/wps/wcm/connect/nl/kinderopvangtoeslag/content/kinderopvangtoeslag-promovendus-technologisch-ontwerper-in-opleiding"
+      ],
+      [
+        "2027 allowance changes (Dutch)",
+        "https://www.belastingdienst.nl/wps/wcm/connect/nl/toeslagen-2027/topics/veranderingen-toeslagen-2027"
+      ],
+      [
+        "Phone numbers and hours (Dutch)",
+        "https://www.belastingdienst.nl/wps/wcm/connect/nl/contact-met-dienst-toeslagen/content/bellen"
+      ]
+    ]
+  },
+  {
+    "month": "2026-12",
+    "id": "numerus-fixus",
+    "topic": "Education",
+    "title": "Limited places on your degree course? Apply by 15 January",
+    "body": "The deadline for a bachelor’s or associate degree programme with a fixed number of places (numerus fixus) is 15 January 2027. Other programmes can have different deadlines.",
+    "action": "Check your institution’s selection requirements and submit your application through Studielink.",
+    "date": "2027-01-15",
+    "when": "Numerus fixus applications due",
+    "sources": [
+      [
+        "Government.nl enrolment and Studielink",
+        "https://www.government.nl/themes/education/secondary-vocational-education-mbo-and-tertiary-higher-education/tertiary-higher-education/applying-for-a-course-at-an-institute-of-tertiary-education"
+      ]
+    ]
+  },
+  {
+    "month": "2026-12",
     "id": "winter-trips",
     "topic": "Things to do",
     "title": "December day trips across all 12 provinces",
-    "body": "Skate between historic trains in Utrecht on Christmas Day, see the lights in Amsterdam for free or visit Valkenburg’s underground market from 26 to 30 December.",
+    "body": "Watch short films on the buildings of Leeuwarden until 3 January or draw under blacklight at DIEP in Emmen until 10 January. Both outings are free.",
     "action": "Check your return trip before booking. On 31 December most NS services end by 20:00.",
     "guide": "december-day-trips-2026",
     "guideLabel": "Explore all 12 provinces",
     "sources": [
       [
-        "Winter Station",
-        "https://www.spoorwegmuseum.nl/bezoek/veelgestelde-vragen/veelgestelde-vragen-winter-station/"
+        "Decemberlicht",
+        "https://www.friesland.nl/nl/plannen/evenementen/agenda/3168074253/decemberlicht"
       ],
       [
-        "Amsterdam Light Festival",
-        "https://amsterdamlightfestival.com/en/faq-walk"
-      ],
-      [
-        "Valkenburg",
-        "https://www.kerststadvalkenburg.nl/te-doen/kerstmarkt-gemeentegrot/"
+        "DIEP Emmen",
+        "https://www.diepemmen.nl/activiteiten/maakplaats-speel-zelf-met-licht"
       ],
       [
         "NS holiday timetable",
@@ -53,9 +139,9 @@
     "id": "lagos",
     "topic": "Nigeria & West Africa",
     "title": "Check the Lagos consulate calendar before an MVV trip",
-    "body": "The Dutch consulate-general in Lagos lists closures from 25 December 2026 through 1 January 2027. If you have an IND approval letter, check that it names Nigeria as the place to collect your MVV sticker before booking travel.",
-    "action": "Check the appointment instructions for your service and confirm your booking before you travel.",
-    "date": "2026-12-25",
+    "body": "The Dutch consulate-general in Lagos is closed from 24 December 2026 through 1 January 2027, inclusive. If your IND approval letter names Nigeria, you have three months from receipt of the letter to apply for your MVV sticker.",
+    "action": "Confirm your appointment before booking travel to Lagos.",
+    "date": "2026-12-24",
     "when": "Lagos holiday closure begins",
     "guide": "partner-sponsorship-nigeria",
     "sources": [
@@ -64,8 +150,8 @@
         "https://www.netherlandsworldwide.nl/contact/embassies-consulates-general/nigeria/consulate-general-lagos"
       ],
       [
-        "Appointments in Nigeria",
-        "https://www.netherlandsworldwide.nl/making-appointment/nigeria"
+        "MVV appointments in Nigeria",
+        "https://www.netherlandsworldwide.nl/visa-the-netherlands/mvv-long-stay/apply-nigeria"
       ]
     ]
   },
@@ -96,7 +182,7 @@
     "topic": "Money & work",
     "title": "The 30% ruling changes for some employees",
     "body": "From January 2027, the maximum tax-free share falls to 27% for employees who started using the expat scheme in 2024 or later. Employees already using it before 2024 can keep the earlier maximum for the remainder of their eligible period.",
-    "action": "Check the start date on your decision letter and ask payroll how the change affects your January payslip.",
+    "action": "Check when you first used the scheme. Ask payroll which 2027 salary threshold applies to you and how much of your January pay will be taxable.",
     "date": "2027-01-01",
     "when": "Expat tax scheme changes",
     "guide": "30-percent-ruling",
@@ -116,13 +202,13 @@
     "id": "rent",
     "topic": "Housing",
     "title": "How much can your landlord raise the rent in 2027?",
-    "body": "From 1 January the annual increase is capped at 4.1% for independent homes in the free sector and 5.2% for mid-market rentals. A lower increase in your contract still applies. Social housing has separate rules.",
+    "body": "From 1 January the annual increase is capped at 4.1% for independent homes in the free sector and 5.2% for mid-market rentals. A lower increase in your contract still applies. From 1 July 2027 the usual cap for social housing is 3.7%, with exceptions for very low rents and higher incomes.",
     "action": "Check your rental sector and the increase clause in your lease before accepting a new amount.",
     "guide": "find-a-home",
     "sources": [
       [
-        "Housing ministry (Dutch)",
-        "https://www.volkshuisvestingnederland.nl/actueel/nieuws/2026/12/17/maximale-huurverhoging-2027-vrije-sector-41-middenhuur-52-en-sociale-sector-37"
+        "2027 rent increases (Dutch)",
+        "https://www.rijksoverheid.nl/actueel/nieuws/2026/12/17/maximale-huurverhoging-2027-vrije-sector-41-middenhuur-52-en-sociale-sector-37"
       ]
     ]
   },

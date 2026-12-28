@@ -3,7 +3,7 @@ title: "Get Dutch health insurance"
 summary: "Who must take out Dutch basic health insurance, by when, what it covers and costs, and what happens if you stay uninsured."
 stage: arrive
 order: 6
-updated: 2026-12-03
+updated: 2026-12-28
 keyFacts:
   - label: "Deadline"
     value: "No later than 4 months after you arrive"
@@ -87,7 +87,6 @@ sources:
   - title: "CAK National Contact Point: Frequently asked questions (EHIC)"
     url: "https://cbhc.hetcak.nl/en/frequently-asked-questions/"
 needsCheck:
-  - "Premiums for 2027: no government or NZa overview of the 2027 premiums was found on 15 November 2026. The guide gives the government's September estimate (€169 a month) and one insurer's own figure (DSW). The real average for 2027 is still open."
   - "If you insure within 4 months, cover goes back to your arrival date (Health Insurance Act, article 5). That you also pay premium back to that date was not read in so many words on an official page, so it is not stated."
   - "Residents insured in another EU country: how you register an S1 form in the Netherlands was not found on a government page. The SVB only points to the insurer CZ for the 'Verdragspolis'. The guide says no more than that."
 ---
@@ -143,7 +142,7 @@ Policies differ in price and in which hospitals and providers they pay in full. 
 
 **Premium.** Each insurer sets its own monthly premium. In 2026 the average was €157 a month. Premiums change every January.
 
-For 2027 the government expected an average of €169 a month. Insurers had to publish their 2027 premiums by 12 November 2026. One example: the insurer DSW charges €173.25 a month in 2027.
+For 2027, the [Dutch Healthcare Authority (NZa)](https://www.nza.nl/actueel/nieuws/2026/12/15/vergoedingsstatus-blijft-achter-in-ziekenhuizen-en-wijkverpleging-ggz-ligt-hoger) reports an average increase of almost €15 a month. The gap between the cheapest and most expensive basic policies is €54.10 a month. Compare the price and check whether your hospital and other care providers have contracts with the insurer.
 
 **Deductible (*eigen risico*).** From age 18, you pay the first part of your care costs each year yourself.
 
@@ -180,9 +179,9 @@ The conditions and amounts for 2027:
 - assets on 1 January 2027 up to €119,122 without a benefits partner or €158,748 combined with one
 - up to €140 a month without a benefits partner or €270 a month combined with one, depending on income
 
-If you already receive the allowance and expect to exceed the new asset limit on 1 January, Dienst Toeslagen asks you to report the estimate in *Mijn toeslagen* by **8 December 2026** to avoid overpayment. [Eligibility rules](https://www.belastingdienst.nl/wps/wcm/connect/nl/zorgtoeslag/content/kan-ik-zorgtoeslag-krijgen) · [Allowance tables](https://www.belastingdienst.nl/wps/wcm/connect/nl/zorgtoeslag/content/hoeveel-zorgtoeslag)
+If you already receive the allowance and expect to exceed the limit on 1 January 2027, check your estimate in *Mijn toeslagen*. Update it promptly to reduce the risk of having to repay money. [Eligibility rules](https://www.belastingdienst.nl/wps/wcm/connect/nl/zorgtoeslag/content/kan-ik-zorgtoeslag-krijgen) · [Allowance tables](https://www.belastingdienst.nl/wps/wcm/connect/nl/zorgtoeslag/content/hoeveel-zorgtoeslag)
 
-You apply at the Benefits office (*Dienst Toeslagen*) with your BSN and [DigiD](/guides/digid/). You can apply for 2026 until 31 December 2027. Report changes in your income.
+You apply at the Benefits office (*Dienst Toeslagen*) with your BSN and [DigiD](/guides/digid/). The usual deadline to claim for **2025 is 31 December 2026**. For 2026 it is 31 December 2027. An income tax filing extension for you or your benefits partner can give you more time. [Check the application deadlines](https://www.belastingdienst.nl/wps/wcm/connect/nl/toeslagen/content/tot-wanneer-kan-ik-toeslag-aanvragen). Report changes in your income.
 
 ## Register with a GP
 
@@ -203,6 +202,6 @@ If you do nothing, you get a fine. In 2026 the fine is €529.74. You must still
 
 If you are still uninsured after the second fine, the CAK takes out insurance for you:
 
-- You pay the premium to the CAK for 12 months. It is €172.70 a month.
+- You pay the CAK for 12 months. The [monthly premium under the uninsured scheme](https://www.hetcak.nl/nieuwsberichten/2026/zorgpremie-2027-bekend-regeling/) is €172.70 in 2026 and **€186.82 from 1 January 2027**. This rate applies only to insurance arranged by the CAK under this scheme.
 - If you have income in the Netherlands, the CAK takes the premium from your salary. If not, the CJIB sends you a bill every month.
 - You cannot change insurer during these 12 months.

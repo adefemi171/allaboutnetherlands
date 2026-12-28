@@ -3,7 +3,7 @@ title: "Find a home to rent in the Netherlands"
 summary: "How the Dutch rental market is split, where to search, what landlords may ask, the rules on deposits and contracts, how to spot scams and where to take a rent dispute."
 stage: plan
 order: 3
-updated: 2026-11-15
+updated: 2026-12-28
 keyFacts:
   - label: "Social rent limit (2026)"
     value: "€932.93 a month for contracts starting in 2026"
@@ -68,8 +68,6 @@ sources:
     url: "https://www.om.nl/actueel/nieuws/2021/10/01/online-campagne-waarschuwt-voor-huurfraude"
   - title: "Fraudehelpdesk: Een dak boven je hoofd of van je centen beroofd?"
     url: "https://www.fraudehelpdesk.nl/campagnes/een-dak-boven-je-hoofd-of-van-je-centen-beroofd/"
-needsCheck:
-  - "The 2027 income limits for social housing and the 2027 maximum rent increases were not published on 15 November 2026. Volkshuisvesting Nederland says the income limits follow later in 2026 and the rent increase percentages are announced in December."
 ---
 
 This guide is for anyone who needs to rent a home in the Netherlands. It covers how the market is split, where to search, what landlords ask, deposits and contracts, scams and rent disputes.
@@ -90,7 +88,7 @@ The limit that counts is the one for the year your contract starts. The 2027 lim
 
 Regulated rent means the landlord cannot ask more than the points allow. Rooms are always regulated. Since 1 January 2025 the landlord must give you the points count with the contract.
 
-Social housing goes through a housing association (*woningcorporatie*). In 2026 the income limit is €51,537 for one person and €56,910 for a larger household. The 2027 income limits were not published on 15 November 2026.
+Social housing goes through a housing association (*woningcorporatie*). In 2026 the income limit is €51,537 for one person and €56,910 for a larger household. For 2027, the [annual household income limits](https://www.volkshuisvestingnederland.nl/onderwerpen/huren-en-wonen/inkomensgrenzen-huurprijsgrenzen-en-huurtoeslagparameters/woningtoewijzing) are **€53,305 for one person** and **€58,863 for two or more people**.
 
 By law a housing association must let at least 92.5% of the social homes that come free each year to households under the income limit. It may let up to 7.5% to households with a higher income. The association, the municipality and the tenants' organisation can agree locally to raise that free share to at most 15%. Then at least 85% still goes to households under the limit.
 
@@ -120,7 +118,9 @@ There is no official figure for the income a private landlord requires. The inco
 - **Deposit (*waarborgsom* or *borg*).** The maximum is 2 months of basic rent (*kale huur*). Pay by bank transfer. You get it back within 14 days of the end of the contract. If the landlord deducts costs, they have 30 days and must list the costs in writing.
 - **Contract.** It must be in writing. Since 1 July 2024 new tenants normally get a contract with no end date. A temporary contract of up to 2 years is only allowed in the situations listed below.
 - **Extra costs.** Key money (*sleutelgeld*) is not allowed.
-- **Rent increases.** The rent may go up once a year. The maximum in 2026 is 4.1% for social rent (from 1 July 2026), 6.1% for mid-rent and 4.4% in the free sector. The 2027 percentages were not published on 15 November 2026. They are set and announced each December.
+- **Rent increases.** The rent may go up once a year. In 2026 the usual limits are 4.1% for social rent from 1 July, 6.1% for mid-market rent and 4.4% in the free sector.
+- **From 1 January 2027**, the maximum annual increase is **5.2% for mid-market rentals** and **4.1% in the free sector**. If your contract specifies a lower increase, that lower rate applies.
+- **From 1 July 2027**, the usual maximum for **social housing is 3.7%**. Exceptions apply for very low rents and higher-income households. [Check the government’s 2027 rent limits and exceptions](https://www.rijksoverheid.nl/actueel/nieuws/2026/12/17/maximale-huurverhoging-2027-vrije-sector-41-middenhuur-52-en-sociale-sector-37).
 
 A landlord may only offer you a temporary contract if you:
 
