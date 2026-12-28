@@ -8,3 +8,8 @@ dist
 .next
 .github
 README.md
+
+.env*
+newsletter/data
+newsletter/config
+newsletter/*.sqlite*

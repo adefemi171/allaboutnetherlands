@@ -1,8 +1,4 @@
 ---
-// The newsletter sign-up: one field and a button. Where the address goes
-// is set in src/data/report.ts.
-import { newsletterEndpoint, ownerMail } from "../data/report";
-
 interface Props {
   /** Makes the ids unique when a page has more than one of these. */
   id: string;
@@ -15,10 +11,13 @@ const { id, compact = false } = Astro.props;
 <form
   class:list={["subscribe", { "subscribe--compact": compact }]}
   data-subscribe
-  data-endpoint={newsletterEndpoint}
-  data-mail={ownerMail}
-  novalidate
+  action="/api/newsletter/signup"
+  method="post"
 >
+  <p data-delivery-pending hidden>
+    We’re setting up delivery. We’ll hold your request for 14 days while you wait for a confirmation link.
+    You can also <a href="mailto:hello@runeward.io?subject=Newsletter%3A%20sign%20me%20up">request signup by email</a>.
+  </p>
   <label for={`${id}-email`}>Your email address</label>
   <div class="subscribe__row">
     <input
@@ -27,6 +26,7 @@ const { id, compact = false } = Astro.props;
       type="email"
       autocomplete="email"
       placeholder="you@example.com"
+      maxlength="254"
       required
       aria-describedby={`${id}-note`}
     />
@@ -40,11 +40,7 @@ const { id, compact = false } = Astro.props;
     </label>
   </div>
   <p class="subscribe__note" id={`${id}-note`} data-subscribe-note role="status">
-    {
-      compact
-        ? "Used for the newsletter and nothing else."
-        : "Your address is used for the newsletter and nothing else. To stop, reply to any issue or write to the address on the contact page."
-    }
+    Confirm by email. Unsubscribe at any time. <a href="/newsletter/#privacy">How we use your email</a>
   </p>
 </form>
 

@@ -1,71 +1,44 @@
 ---
 import Subscribe from "../components/Subscribe.astro";
-import { owner } from "../data/site";
 import Base from "../layouts/Base.astro";
+import { tripEditions, tripName, tripURL } from "../data/trips";
+import { notices, day } from "../data/news";
 
-// Issues that have gone out, newest first. Add one here when it is sent.
-const issues: { title: string; date: string; summary: string; url: string }[] = [];
+const trip = tripEditions.at(-1);
+const notice = notices[0];
 ---
 
-<Base
-  title="Newsletter"
-  description="The All About Netherlands newsletter: what changed in Dutch rules for people moving here, and which guides are new or updated."
->
+<Base title="Newsletter" description="Get weekly expat updates and monthly day trips in every Dutch province. Choose one newsletter or both.">
   <main id="main" class="wrap page">
     <header>
       <p class="mono">Newsletter</p>
-      <h1>What changed, in one email</h1>
-      <p class="page__lede">
-        Dutch rules move. Amounts are set again each January, and often in
-        July too. The newsletter says what changed for people who are moving
-        to the Netherlands or have just arrived, and which guides are new
-        or were updated.
-      </p>
+      <h1>The Netherlands in your inbox</h1>
+      <p class="page__lede">Keep up with changes that affect life here, then plan a day out. Choose one edition or both when you confirm your email.</p>
     </header>
-
     <div class="page__body">
-      <p>Read <a href="/whats-new/">What’s new for expats</a> or browse the <a href="/whats-new/archive/">monthly roundups</a> online.</p>
       <section class="signup">
-        <h2>Sign up</h2>
+        <h2>Get the newsletter</h2>
         <Subscribe id="newsletter" />
       </section>
-
       <section>
-        <h2>What is in it</h2>
-        <ul>
-          <li>Rules and amounts that changed, with a link to the official page.</li>
-          <li>Guides that are new, and guides that were corrected.</li>
-          <li>Dates that are coming up, such as deadlines for tax and insurance.</li>
-        </ul>
-        <p>
-          No advertising. An issue goes out when there is something to
-          say. Signing up opens your mail program, addressed to
-          {" "}{owner.email}, with the request filled in.
-        </p>
+        <h2>Monday mornings</h2>
+        <p>Changes to permits, housing, work, tax and travel, with dates and links to the official announcements.</p>
+        {notice && <p class="sample"><span class="mono">{notice.source} · {day(notice.date)}</span>
+          <a href={notice.url}>{notice.title}</a></p>}
+        <a href="/whats-new/">Read the latest expat updates →</a>
       </section>
-
       <section>
-        <h2>Past issues</h2>
-        {
-          issues.length ? (
-            <ol class="issues">
-              {issues.map((issue) => (
-                <li>
-                  <h3>
-                    <a href={issue.url}>{issue.title}</a>
-                  </h3>
-                  <p class="mono">{issue.date}</p>
-                  <p>{issue.summary}</p>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p>
-              No issue has gone out yet. They will be listed here once they
-              have.
-            </p>
-          )
-        }
+        <h2>On the first of the month</h2>
+        <p>One place to visit in each of the 12 provinces, with practical tips and links to local events.</p>
+        {trip && <p class="sample"><span class="mono">{tripName(trip.month)} · Day trips</span>
+          <a href={tripURL(trip.month)}>{trip.regions[0].pick.name} in {trip.regions[0].pick.place} and 11 more ideas</a></p>}
+        <a href="/things-to-do/">Browse all day trips →</a>
+      </section>
+      <section id="privacy">
+        <h2>Your subscription</h2>
+        <p>All About Netherlands sends from <a href="mailto:hello@runeward.io">hello@runeward.io</a>.
+          Runeward Labs stores your address, choices and signup dates for this newsletter. We use Resend for delivery. Unconfirmed requests expire after 14 days.</p>
+        <p>Use the link in any edition to change your choices or unsubscribe. If you have lost the link, enter your email again to request a new one. You can also write to us to have your address removed.</p>
       </section>
     </div>
   </main>
@@ -73,22 +46,13 @@ const issues: { title: string; date: string; summary: string; url: string }[] = 
 
 <style>
   .signup {
-    padding: 1.4rem 1.5rem 1.5rem;
+    padding: clamp(1rem, 3vw, 1.6rem);
     border: 1px solid var(--line);
     border-top: 4px solid var(--signal);
     border-radius: var(--radius);
     background: var(--surface);
   }
-  .issues {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .issues li {
-    padding: 0.9rem 0 0.8rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .issues h3 {
-    font-size: 1.15rem;
-  }
+  .sample { padding-left: 1rem; border-left: 3px solid var(--signal); }
+  .sample .mono { display: block; color: var(--muted); margin-bottom: .35rem; }
+  .sample a { font-weight: 700; }
 </style>

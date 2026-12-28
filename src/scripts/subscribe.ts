@@ -1,86 +1,57 @@
-// Newsletter sign-up forms (see components/Subscribe.astro).
-
-const SEND_TIMEOUT = 15_000;
-
-function setup(form: HTMLFormElement): void {
-  const email = form.querySelector<HTMLInputElement>('[name="email"]');
-  const trap = form.querySelector<HTMLInputElement>('[name="_gotcha"]');
-  const note = form.querySelector<HTMLElement>("[data-subscribe-note]");
-  const button = form.querySelector<HTMLButtonElement>('[type="submit"]');
-  const endpoint = form.dataset.endpoint ?? "";
-  const mail = form.dataset.mail ?? "";
-
-  /** A mail program address with the request to sign up filled in. */
-  const byMail = (to: string, address: string) =>
-    `${to}${to.includes("?") ? "&" : "?"}subject=${encodeURIComponent("Newsletter: sign me up")}` +
-    `&body=${encodeURIComponent(`Please add ${address} to the All About Netherlands newsletter.`)}`;
-  if (!email || !note || !button || !endpoint) return;
-
-  const say = (text: string, state: "error" | "done") => {
-    note.textContent = text;
-    note.classList.toggle("is-error", state === "error");
-    note.classList.toggle("is-done", state === "done");
-  };
-
-  form.addEventListener("submit", async (event) => {
+// Subscribe and request a replacement preferences link through the same form.
+const forms = document.querySelectorAll<HTMLFormElement>("[data-subscribe]");
+let checked = false;
+async function deliveryStatus() {
+  if (checked || import.meta.env.DEV) return;
+  checked = true;
+  try {
+    const response = await fetch("/api/newsletter/status", { signal: AbortSignal.timeout(5000) });
+    if (response.ok && (await response.json()).pending) {
+      forms.forEach(form => { form.querySelector<HTMLElement>("[data-delivery-pending]")!.hidden = false; });
+    }
+  } catch { /* The form also offers a mail link if the worker is offline. */ }
+}
+if (location.pathname.startsWith("/newsletter")) void deliveryStatus();
+forms.forEach(form => {
+  form.addEventListener("focusin", deliveryStatus, {once:true});
+  const email = form.querySelector<HTMLInputElement>('[name="email"]')!;
+  const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+  const note = form.querySelector<HTMLElement>("[data-subscribe-note]")!;
+  form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (button.disabled || !email.reportValidity()) return;
     const address = email.value.trim();
-    if (!address || !email.checkValidity()) {
-      say("That email address does not look complete.", "error");
-      email.focus();
-      return;
-    }
-    // Filled in by a program. Say thanks and send nothing.
-    if (trap?.value) return say("You are signed up.", "done");
-
-    if (/^mailto:/i.test(endpoint)) {
-      window.location.href = byMail(endpoint, address);
-      return say(
-        "Your mail program should now open with the request filled in. You are signed up once you press send there.",
-        "done",
-      );
-    }
-
-    button.disabled = true;
     const label = button.textContent;
-    button.textContent = "Sending";
+    button.disabled = true;
+    button.textContent = "Sending…";
+    note.classList.remove("is-error", "is-done");
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(form.action, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          email: address,
-          page: location.href,
-          _subject: "Newsletter sign-up",
-        }),
-        signal: AbortSignal.timeout(SEND_TIMEOUT),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: address, _gotcha: new FormData(form).get("_gotcha") }),
+        signal: AbortSignal.timeout(12000),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      // Some services answer 200 and say in the body that they refused.
-      const answer = (await response.json().catch(() => null)) as { success?: unknown } | null;
-      if (answer && String(answer.success) === "false") throw new Error("Refused");
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (!result.ok) throw new Error();
       form.reset();
-      say(`You are signed up with ${address}.`, "done");
+      note.classList.add("is-done");
+      note.textContent = result.preview ? "Preview only. No email was sent."
+        : result.pending ? "Request saved. Email delivery is being set up. You’ll need to confirm before receiving any editions. If no email arrives within 14 days, please sign up again."
+        : "Check your inbox for a link to confirm or manage your subscription. If you just requested one, use the most recent email.";
     } catch {
-      say("That did not go through. Your address is still in the box, so you can try again in a moment.", "error");
-      if (mail) {
-        const link = document.createElement("a");
-        link.href = byMail(mail, address);
-        link.textContent = "Or sign up by email instead.";
-        note.append(" ", link);
-      }
+      note.classList.add("is-error");
+      note.textContent = "We couldn’t save your request. Try again later or ";
+      const link = document.createElement("a");
+      link.href = "mailto:hello@runeward.io?subject=Newsletter%3A%20sign%20me%20up&body=" +
+        encodeURIComponent(`Please add ${address} to the All About Netherlands newsletter.`);
+      link.textContent = "request signup by email.";
+      note.append(link);
     } finally {
       button.disabled = false;
       button.textContent = label;
     }
   });
-}
-
-document.querySelectorAll<HTMLFormElement>("[data-subscribe]").forEach((form) => {
-  if (form.dataset.ready) return;
-  form.dataset.ready = "true";
-  setup(form);
 });
-
-// Makes this file a module, so its names stay its own.
 export {};

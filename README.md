@@ -29,3 +29,7 @@ To refresh only the buildings, run `node scripts/build-drive-scenery.mjs amsterd
 `/atlas/` draws the Netherlands as a strategy-game map: terrain hexes, a banner for every municipality, and lenses for height, people, home values and income.
 
 Rebuild its data with `node scripts/build-atlas.mjs`. It reads the 500 m grid from `npm run data` and downloads CBS land use, municipal borders and key figures into `.cache/atlas/` (about 120 MB on the first run). It writes `public/data/atlas.json` and `src/data/atlas-meta.json`.
+
+## Newsletter
+
+See [newsletter operations](newsletter/README.md) for signup, sender activation, scheduling, testing and unsubscribe handling.

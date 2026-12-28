@@ -14,15 +14,7 @@ const driveBounds = Object.fromEntries(driveAreas.filter(({ modes }) => modes.in
 // sandboxes). The dev server then checks files for changes on a timer.
 const poll = process.env.POLL === "1";
 
-/**
- * The forms need somewhere to send what visitors write (see
- * src/data/report.ts). While developing, that is this: the dev server
- * takes reports at /api/report and newsletter sign-ups at /api/subscribe,
- * and adds them to .cache/reports.jsonl and .cache/subscribers.jsonl, so
- * the forms can be tried without signing up for anything. The addresses
- * the forms use end in a slash, like every address on this site
- * (trailingSlash).
- */
+// Local forms must never send live mail or retain newsletter addresses.
 function formInbox() {
   const inbox = (server, path, file, field) =>
       server.middlewares.use(path, (request, response) => {
@@ -59,7 +51,10 @@ function formInbox() {
     apply: "serve",
     configureServer(server) {
       inbox(server, "/api/report", ".cache/reports.jsonl", "message");
-      inbox(server, "/api/subscribe", ".cache/subscribers.jsonl", "email");
+      server.middlewares.use("/api/newsletter/signup", (_request, response) => {
+        response.setHeader("Content-Type", "application/json");
+        response.end(JSON.stringify({ok:true, preview:true}));
+      });
     },
   };
 }
@@ -73,7 +68,6 @@ function formCheck() {
         const env = loadEnv("production", process.cwd(), "PUBLIC_");
         for (const [name, what] of [
           ["PUBLIC_REPORT_ENDPOINT", '"Report a problem"'],
-          ["PUBLIC_NEWSLETTER_ENDPOINT", "the newsletter sign-up"],
         ]) {
           const value = (env[name] ?? "").trim();
           logger.info(
