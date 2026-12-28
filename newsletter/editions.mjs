@@ -1,3 +1,6 @@
+import {postcard, escape} from './postcard.mjs';
+export {escape};
+
 export const site = 'https://allaboutnetherlands.nl';
 export const sender = 'All About Netherlands <hello@runeward.io>';
 export const day = 86400_000;
@@ -55,7 +58,8 @@ export function edition(feed, period) {
     return {
       subject:'12 day trips in the Netherlands for '+label, label:'Things to do · '+label,
       title:'Where will you go this month?',
-      intro:'One day out in every province. Follow a place name for travel ideas, local events and opening information.',
+      intro:'One day out in every province. Tap a place for travel tips, local events and opening details.',
+      preview:trip.regions.slice(0,2).map(r=>r.name+' in '+r.place).join(', ')+' and 10 more days out.',
       rows:trip.regions.map(r => [r.province, r.name+' · '+r.place, r.tip, site+trip.url+'#'+r.code]),
       cta:['Explore all 12 provinces',site+trip.url],
     };
@@ -73,49 +77,58 @@ export function edition(feed, period) {
     if (rows.length >= 8) break;
   }
   const [title,tip,slug] = guides[Math.floor(Date.parse(date)/(7*day))%guides.length];
-  const intro = rows.length ? 'Dates to keep in mind and recent announcements for people living in the Netherlands.'
+  const intro = rows.length ? 'Here’s what to know this week if you live or work in the Netherlands.'
     : 'A quiet week in our official feeds. Here’s one practical guide to keep handy.';
   rows.push(['Guide of the week',title,tip,site+'/guides/'+slug+'/']);
   return {subject:'Netherlands expat update · '+pretty(date),label:'Weekly update · '+pretty(date),
-    title:'This week in the Netherlands',intro,rows,cta:['See all expat updates',site+'/whats-new/']};
+    title:'What’s new for expats',intro,preview:rows[0][1],rows,cta:['See all expat updates',site+'/whats-new/']};
 }
 
-export const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brand = 'All About Netherlands';
 const route = site+'/api/newsletter/';
+function welcome(member) {
+  const rows = [];
+  if (member.weekly) rows.push(['Every Monday','What’s new for expats','Monday expat updates on work, housing and immigration.',site+'/whats-new/','bicycle']);
+  if (member.monthly) rows.push(['First of every month','12 provinces, 12 day trips','A day out in every province.',site+'/things-to-do/','windmill']);
+  return {
+    subject:'Welcome to All About Netherlands', title:'Welkom!',
+    intro:'You’re on the list. We’ll help you settle in and find new corners of the Netherlands.',
+    preview:[member.weekly && 'Monday updates for expats',member.monthly && 'A day trip in every Dutch province each month'].filter(Boolean).join(' · '),
+    rows, cta:['Explore the guides',site+'/guides/'],
+  };
+}
+
 export function message(member, kind, issue) {
   const manage = route+'manage/'+member.token;
   const stop = route+'unsubscribe/'+member.stop;
   const confirmed = !!member.confirmed;
-  const preferences = [member.weekly && 'Monday expat updates',member.monthly && 'monthly day trips'].filter(Boolean).join(' and ');
-  const info = {
+  const info = kind === 'welcome' ? welcome(member) : {
     confirm:{subject:'Confirm your All About Netherlands subscription', title:'Choose your newsletters',
       intro:'Someone entered your email on All About Netherlands. Choose weekly expat updates, monthly day trips or both. Nothing starts until you confirm. If this wasn’t you, you can ignore this email.',
       cta:['Choose and confirm',manage]},
     manage:{subject:'Your All About Netherlands email preferences', title:'Update your subscription',
       intro:'Use your private link to change which emails you get. If you didn’t request a link, no action is needed.',
       cta:['Manage my emails',manage]},
-    welcome:{subject:'Welcome to All About Netherlands',title:'You’re on the list',
-      intro:'Thanks for confirming. You’ll receive '+preferences+'. Here are two places to start.',
-      rows:[['Living here','What’s new for expats','Find official updates on work, housing and immigration.',site+'/whats-new/'],
-        ['Exploring','Things to do','Pick a day out in any of the 12 provinces.',site+'/things-to-do/']],
-      cta:['Explore the guides',site+'/guides/']},
   }[kind] ?? issue;
   const {subject,title,intro,rows=[],cta,label} = info;
   const footer = confirmed ? 'You confirmed your subscription at allaboutnetherlands.nl.' : 'This request expires 14 days after signup.';
-  const link = (url, name) => `<a style="color:#075b56" href="${escape(url)}">${escape(name)}</a>`;
   const text = [brand, label, title, intro, ...rows.map(([tag,name,detail,url]) => [tag,name,detail,url].join('\n')),
     cta.join('\n'),footer,'Runeward Labs · hello@runeward.io',confirmed && 'Manage emails: '+manage,
     (confirmed ? 'Unsubscribe: ' : 'Cancel this request: ')+stop].filter(Boolean).join('\n\n');
+  const envelope = {from:sender, reply_to:'hello@runeward.io', to:[member.email], subject, text,
+    headers:{'List-Unsubscribe':'<'+stop+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}};
+  if (kind === 'welcome' || kind === 'weekly' || kind === 'monthly') {
+    return {...envelope, ...postcard(kind,info,{site,brand,manage,stop,footer})};
+  }
+
+  // Keep confirmation and preference requests lightweight and free of inline images.
+  const link = (url, name) => `<a style="color:#075b56" href="${escape(url)}">${escape(name)}</a>`;
   const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f3f5f2;color:#132c36;font:16px/1.55 Arial,sans-serif">
   <div style="max-width:580px;margin:auto;padding:28px 22px;background:#fff;border-top:5px solid #ee7700">
   <strong>${brand}</strong><p style="color:#08665d">${escape(label || 'Newsletter')}</p>
   <h1 style="line-height:1.15;font-size:30px">${escape(title)}</h1><p>${escape(intro)}</p>
-  ${rows.map(([tag,name,detail,url]) => `<div style="border-top:1px solid #dfe5e3;padding:16px 0">
-  <small>${escape(tag)}</small><br><b style="font-size:19px">${link(url,name)}</b><br>${escape(detail)}</div>`).join('')}
   <p><a style="display:inline-block;background:#075b56;color:white;padding:12px 18px;border-radius:6px;font-weight:bold;text-decoration:none" href="${escape(cta[1])}">${escape(cta[0])} →</a></p>
   <p style="font-size:14px;color:#465c63">${footer}<br>Runeward Labs · hello@runeward.io<br>
   ${confirmed ? link(manage,'Manage emails')+' · ' : ''}${link(stop,confirmed?'Unsubscribe':'Cancel this request')}</p></div></body></html>`;
-  return {from:sender, reply_to:'hello@runeward.io', to:[member.email], subject, html, text,
-    headers:{'List-Unsubscribe':'<'+stop+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}};
+  return {...envelope, html};
 }

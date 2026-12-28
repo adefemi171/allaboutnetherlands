@@ -59,6 +59,13 @@ database and any WAL files private and outside the public site.
 
 ## Deploying worker code
 
+Welcome, weekly and monthly emails share the layout in `postcard.mjs`. Copy
+`newsletter/art/` alongside the modules as `app/art/` for each release. Node
+reads the PNGs at startup and Resend embeds them by content ID. No public image
+host or build step is needed. The worker keeps plain text, preference links
+and one-click unsubscribe headers. Confirmation and management links are
+sent separately without artwork.
+
 Run `node --test newsletter/newsletter.test.mjs` with Node 24. Tests use an
 in-memory database, local HTTP and a fake sender. The Docker site build also
 runs the tests. Local Astro dev signups are previews only.

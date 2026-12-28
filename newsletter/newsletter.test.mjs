@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
 import {once} from 'node:events';
 import {open} from './store.mjs';
-import {day, edition, periods, sender, site} from './editions.mjs';
+import {day, edition, message, periods, sender, site} from './editions.mjs';
 import {server} from './http.mjs';
 
 const start = Date.parse('2027-01-31T12:00Z');
@@ -118,6 +118,64 @@ test('Only confirmed readers get selected editions, once, including a Monday mon
   assert.equal(sent.filter(m=>m.to[0]==='pending@example.org').length,0);
   s.schedule(sample,due+day);
   assert.deepEqual(await drain(s,due+day),[]);
+});
+
+test('Postcards embed only the art they use and keep private links in both formats',()=>{
+  const member={email:'reader@example.org',confirmed:start,token:'abc',stop:'xyz',weekly:true,monthly:true};
+  const [weekly,monthly]=periods(due);
+  for (const [kind,issue,images] of [
+    ['welcome',null,['bicycle','windmill']],
+    ['weekly',edition(sample,weekly),['bicycle']],
+    ['monthly',edition(sample,monthly),['windmill']],
+  ]) {
+    const {html,text,attachments,headers,from,reply_to}=message(member,kind,issue);
+    assert.equal(from,sender);
+    assert.equal(reply_to,'hello@runeward.io');
+    assert.match(html,/prefers-color-scheme:dark/);
+    assert.doesNotMatch(html,/\[Test\]|newsletter\/#privacy|undefined|<script|<svg|data:image/);
+    assert.deepEqual(attachments.map(a=>a.filename),['lion','canal',...images].map(x=>x+'.png'));
+    assert.deepEqual(Array.from(html.matchAll(/src="cid:([^"]+)"/g),m=>m[1]),attachments.map(a=>a.content_id));
+    for (const a of attachments) {
+      assert.equal(a.content_type,'image/png');
+      assert.equal(Buffer.from(a.content,'base64').subarray(1,4).toString(),'PNG');
+    }
+    for (const path of ['manage/abc','unsubscribe/xyz']) {
+      const url=site+'/api/newsletter/'+path;
+      assert.ok(html.includes('href="'+url+'"') && text.includes(url));
+    }
+    assert.equal(headers['List-Unsubscribe'],'<'+site+'/api/newsletter/unsubscribe/xyz>');
+    assert.equal(headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
+    for(const [,name,detail,url] of issue?.rows ?? []) {
+      assert.ok(text.includes(name) && text.includes(detail) && text.includes(url));
+      assert.ok(html.includes('href="'+url+'"') && html.includes(detail));
+    }
+    if(kind==='monthly') assert.equal(html.match(/#PV\d\d"/g).length,12);
+    if(kind==='weekly') assert.ok(html.includes('A &lt;test&gt;') && !html.includes('A <test>'));
+    assert.ok(Buffer.byteLength(html)<80000);
+  }
+  for (const kind of ['confirm','manage']) {
+    const mail=message({...member,confirmed:kind==='manage'?start:null},kind);
+    assert.equal(mail.attachments,undefined);
+    assert.ok(mail.html.includes('/manage/abc'));
+  }
+});
+
+test('Welcome shows only the editions selected by the reader',async()=>{
+  const s=open(':memory:');
+  subscribe(s,'weekly@example.org',true,false);
+  subscribe(s,'monthly@example.org',false,true);
+  const messages=await drain(s,start);
+  assert.equal(messages.length,2);
+  for(const mail of messages) {
+    const weekly=mail.to[0]==='weekly@example.org';
+    assert.equal(mail.html.includes('Every Monday'),weekly);
+    assert.equal(mail.html.includes('First of every month'),!weekly);
+    for (const body of [mail.html,mail.text]) {
+      assert.equal(body.includes('/whats-new/'),weekly);
+      assert.equal(body.includes('/things-to-do/'),!weekly);
+    }
+    assert.deepEqual(mail.attachments.map(a=>a.filename),['lion.png','canal.png',weekly?'bicycle.png':'windmill.png']);
+  }
 });
 
 test('Both spring and autumn time changes use Amsterdam local hour',()=>{
