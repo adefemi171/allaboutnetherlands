@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "sources": [
     "Belastingdienst",
     "IND",
@@ -128,6 +128,13 @@
       "topic": "Health & family"
     },
     {
+      "date": "2026-12-03",
+      "title": "Settling into childcare: 5 tips",
+      "url": "https://www.thehagueinternationalcentre.nl/index%2ephp/news/2026-12/settling-into-childcare-5-tips-to-help-your-child-feel-at-home",
+      "source": "The Hague International Centre",
+      "topic": "Health & family"
+    },
+    {
       "date": "2026-12-01",
       "title": "Inflation 3.4 percent in November, according to flash estimate",
       "url": "https://www.cbs.nl/en-gb/news/2026/49/inflation-3-4-percent-in-november-according-to-flash-estimate",
@@ -149,6 +156,13 @@
       "topic": "Local life"
     },
     {
+      "date": "2026-11-30",
+      "title": "Upcoming changes in the Netherlands in 2027",
+      "url": "https://www.thehagueinternationalcentre.nl/index%2ephp/news/2025-12/upcoming-changes-in-the-netherlands-in-2027",
+      "source": "The Hague International Centre",
+      "topic": "Local life"
+    },
+    {
       "date": "2026-11-27",
       "title": "New Year’s Eve in The Hague",
       "url": "https://www.thehagueinternationalcentre.nl/news/2019-12/new-years-eve-in-the-hague",
@@ -159,6 +173,13 @@
       "date": "2026-11-26",
       "title": "Health insurance premiums for 2027 announced",
       "url": "https://www.thehagueinternationalcentre.nl/news/2024-11/dutch-health-care-insurance-explained-by-ohra",
+      "source": "The Hague International Centre",
+      "topic": "Health & family"
+    },
+    {
+      "date": "2026-11-26",
+      "title": "Health insurance premiums for 2027 announced",
+      "url": "https://www.thehagueinternationalcentre.nl/index%2ephp/news/2024-11/dutch-health-care-insurance-explained-by-ohra",
       "source": "The Hague International Centre",
       "topic": "Health & family"
     },
