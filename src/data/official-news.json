@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "sources": [
     "Belastingdienst",
     "IND",
@@ -187,6 +187,13 @@
       "date": "2026-11-26",
       "title": "Health insurance premiums for 2027 announced",
       "url": "https://www.thehagueinternationalcentre.nl/index%2ephp/news/2024-11/dutch-health-care-insurance-explained-by-ohra",
+      "source": "The Hague International Centre",
+      "topic": "Health & family"
+    },
+    {
+      "date": "2026-11-26",
+      "title": "Health insurance premiums for 2027 announced",
+      "url": "https://www.thehagueinternationalcentre.nl/index%2Ephp/news/2024-11/dutch-health-care-insurance-explained-by-ohra",
       "source": "The Hague International Centre",
       "topic": "Health & family"
     },
