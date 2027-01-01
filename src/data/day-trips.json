@@ -3,7 +3,7 @@
     {
       "month": "2027-01",
       "published": "2026-12-24",
-      "checked": "2026-12-24",
+      "checked": "2027-01-01",
       "regions": [
         {
           "code": "PV20",
@@ -83,14 +83,7 @@
             "url": "https://www.rijksmuseumtwenthe.nl/"
           },
           "calendar": "https://www.uitinenschede.nl/agenda",
-          "events": [
-            {
-              "title": "De wind en wij (3+)",
-              "place": "Enschede",
-              "date": "2027-01-10",
-              "url": "https://www.uitinenschede.nl/evenementen/de-wind-en-wij"
-            }
-          ]
+          "events": []
         },
         {
           "code": "PV24",
@@ -176,11 +169,10 @@
           "calendar": "https://www.visitleiden.nl/en/event-calendar",
           "events": [
             {
-              "title": "Visit the Young Rembrandt Studio",
-              "note": "Adults pay €2.50. The €10 family ticket covers two adults and up to four children.",
+              "title": "Plants & Planets",
               "place": "Leiden",
               "date": "2027-01-09",
-              "url": "https://www.visitleiden.nl/en/event-calendar/2684463483/visit-the-young-rembrandt-studio-for-free"
+              "url": "https://www.visitleiden.nl/en/event-calendar/2547279923/plants-planets"
             }
           ]
         },
@@ -242,5 +234,5 @@
       ]
     }
   ],
-  "current": "2026-12"
+  "current": "2027-01"
 }
