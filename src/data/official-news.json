@@ -1,5 +1,5 @@
 {
-  "checked": "2027-01-01",
+  "checked": "2027-01-02",
   "sources": [
     "Belastingdienst",
     "IND",
@@ -117,6 +117,13 @@
       "date": "2026-12-07",
       "title": "Merry Dutch Christmas!",
       "url": "https://www.thehagueinternationalcentre.nl/news/2018-10/merry-dutch-christmas",
+      "source": "The Hague International Centre",
+      "topic": "Local life"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Merry Dutch Christmas!",
+      "url": "https://www.thehagueinternationalcentre.nl/index%2Ephp/news/2018-10/merry-dutch-christmas",
       "source": "The Hague International Centre",
       "topic": "Local life"
     },
